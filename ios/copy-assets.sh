@@ -6,7 +6,7 @@ source_dir="${SRCROOT:?}/../app"
 manifest="$SRCROOT/../assets.txt"
 output="${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}/Cottage"
 
-for directory in "$source_dir" "$source_dir/assets" "$source_dir/vendor"; do
+for directory in "$source_dir" "$source_dir/assets" "$source_dir/assets/visitors" "$source_dir/vendor"; do
     if [ ! -d "$directory" ] || [ -L "$directory" ]; then
         echo "error: Unexpected asset directory: $directory" >&2
         exit 1
@@ -18,9 +18,9 @@ done
 scratch=$(mktemp -d "${TEMP_DIR:?}/Cottage.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 destination="$scratch/Cottage"
-mkdir -p "$destination/assets" "$destination/vendor"
+mkdir -p "$destination/assets/visitors" "$destination/vendor"
 while IFS= read -r name || [ -n "$name" ]; do
-    if ! printf '%s\n' "$name" | grep -Eq '^((assets|vendor)/)?[A-Za-z0-9][A-Za-z0-9_.-]*\.(html|js|css|svg|png|txt)$' ||
+    if ! printf '%s\n' "$name" | grep -Eq '^((assets|assets/visitors|vendor)/)?[A-Za-z0-9][A-Za-z0-9_.-]*\.(html|js|css|svg|png|txt)$' ||
        [ ! -f "$source_dir/$name" ] || [ -L "$source_dir/$name" ] || [ -e "$destination/$name" ]; then
         echo "error: Invalid, missing or duplicate asset: $name" >&2
         exit 1
