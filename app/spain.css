@@ -1,0 +1,86 @@
+.v-closeup .v-answers.v-pick{
+  --dial-height:clamp(39px,5.6vh,46px);--spacing:clamp(3px,1vw,6px);
+  width:100%;max-width:414px;align-self:center;
+  grid-template-columns:minmax(0,1fr) 18%;gap:var(--spacing);overflow:visible
+}
+.v-closeup .v-answers.v-pick button,.ju-steps [role=spinbutton]{
+  min-width:0;height:var(--dial-height);min-height:0;padding:0;touch-action:manipulation;
+  line-height:1;white-space:nowrap;user-select:none;-webkit-user-select:none
+}
+.v-closeup .v-answers.v-pick [data-answer] i{display:none}
+.v-closeup .v-answers.v-pick [data-answer]{
+  background:linear-gradient(#ffebb0,#ffc96e);border-color:#ffe5a0;
+  color:#58241e;box-shadow:inset 0 -3px #c67437,0 2px #291626;
+  font-weight:800;text-shadow:0 1px #ffefc7
+}
+.v-closeup .v-answers.v-pick [data-answer]:is(:active,:hover){background:#fff2ba}
+.ju-picker,.ju-steps,.ju-suits{display:grid;min-width:0;gap:var(--spacing);align-items:center}
+.ju-number .ju-steps{grid-template-columns:1fr .83fr 1.36fr .83fr 1fr}
+.ju-face{grid-template-columns:1.3fr 1fr;gap:calc(var(--spacing)*1.6)}
+.ju-face .ju-steps{grid-template-columns:1fr 1.1fr 1fr;gap:1px}
+.v-pick .ju-picker [data-step]{
+  border-color:#977697;color:#ffdd84;background:#564168;
+  box-shadow:inset 0 2px #795e87,inset 0 -3px #352342;
+  font:700 clamp(16px,5vw,21px)/1 monospace
+}
+.v-pick .ju-number [data-step$="10"]{font-size:clamp(13px,3.9vw,16px)}
+.ju-steps svg{height:13px;width:10px}
+.ju-steps [data-step="1"] svg{transform:scaleX(-1)}
+.ju-steps [role=spinbutton]{
+  display:grid;place-items:center;border-radius:4px;color:#ffdb7b;
+  font:900 clamp(20px,5vw,24px)/1 Georgia,serif;
+  background:#241831;border:2px solid #ad794c;box-shadow:inset 0 2px #180f24;
+  text-shadow:0 2px #521e12;font-variant-numeric:lining-nums tabular-nums
+}
+.ju-suits{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ju-suits svg{width:65%;max-width:23px;height:auto;aspect-ratio:11/12;overflow:hidden}
+.v-pick .ju-face [data-suit],.ju-face [role=spinbutton]{
+  background:#fff6db;border:2px solid #dbad74;border-radius:4px;
+  color:#272135;box-shadow:inset 0 -3px #f5d096,0 2px #150f23;text-shadow:none
+}
+.ju-face [role=spinbutton].ju-red{color:#cb3838}
+.v-pick .ju-face [data-suit][aria-pressed=true]{
+  transform:translateY(-3px);border-color:#ffcd58;box-shadow:inset 0 -3px #ffd387,0 3px #b66632,0 5px #ffdd66
+}
+.v-pick .ju-face [data-suit][aria-pressed=false]{filter:brightness(.73)}
+.v-pick .ju-face [data-suit]:hover{filter:none}
+.v-pick .ju-picker [data-step]:is(:hover,:active){background:#775880;border-color:#ffc763}
+.v-closeup .v-answers.v-pick :is(button,[role=spinbutton]):focus-visible{outline:2px solid white;outline-offset:1px}
+.v-pick .ju-picker button:active{transform:translateY(1px)}
+@media(max-height:690px){
+  .v-closeup .v-answers.v-pick{--dial-height:37px;--spacing:3px}
+}
+.v-memories [data-replay]{background:#fff2c9;color:#532914;padding:5px 12px;font-size:14px;font-weight:bold;
+ border:2px solid #ad633e;box-shadow:0 2px #7f492d;border-radius:4px;margin:1px 0 5px}
+.v-memories [data-replay]:active{transform:translateY(2px);box-shadow:none}
+.ju-touch{position:absolute;top:1%;height:98%;pointer-events:auto;border:0;box-shadow:none;
+ background:transparent;padding:0;cursor:pointer;touch-action:manipulation;border-radius:6px}
+.ju-touch:is(:hover,:focus-visible){outline:2px solid #ffd777;outline-offset:-2px;background:#ffdf610f}
+.ju-touch.ju-push{touch-action:none;cursor:grab}
+.ju-touch.ju-push:active{cursor:grabbing}
+.ju-touch.ju-brake{cursor:not-allowed}
+.vp-scene .ju-bow,.vp-scene .as-lady{position:absolute;display:block;pointer-events:none}
+.vp-scene .ju-bow{bottom:144%;left:40%;width:36%;transform:rotate(-39deg)}
+.vp-scene .as-lady{bottom:125%;left:3%;width:17%;transform:rotate(-15deg)}
+.vp-scene .as-lady svg{aspect-ratio:21/30}
+.vp-scene .ju-bow svg{aspect-ratio:66/8}
+.ju-send{transform:translateX(53px)}
+.ju-n{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .as-close{animation:as-collect .54s steps(9) var(--delay) both}
+ .as-open{animation:as-fan .68s steps(10) both}
+ .as-lady{animation:as-peek .85s steps(12) both}
+ .ju-mix{animation:ju-shuffle 1.12s steps(14) both}
+ .ju-stopped{animation:ju-skid .87s steps(14) both}
+ .ju-send{animation:ju-deal var(--ju-time) steps(7) var(--ju-when) both}
+ .ju-n{animation:ju-step var(--ju-time) steps(1) var(--ju-when) both}
+ .ju-bow{animation:ju-play .5s steps(7) 4 alternate both}
+}
+@keyframes ju-shuffle{0%,35%{transform:translate(var(--ju-shift),var(--ju-lift)) rotate(6deg)}55%{transform:translate(calc(var(--ju-shift)*.65),0)}70%{transform:translate(var(--ju-shift),-3px)}100%{transform:none}}
+@keyframes ju-skid{0%{transform:translateX(var(--start))}72%{transform:translateX(0)}80%{transform:rotate(6deg) translate(-2px,-2px)}100%{transform:none}}
+@keyframes ju-deal{0%{transform:none}53%{transform:translate(29px,-7px) rotate(12deg)}100%{transform:translateX(53px)}}
+@keyframes ju-step{from{opacity:1}to{opacity:0}}
+@keyframes ju-play{from{transform:translate(-35%,70%) rotate(-39deg)}to{transform:translate(39%,-65%) rotate(-39deg)}}
+@keyframes as-collect{from{transform:translate(var(--from),0)}to{transform:none}}
+@keyframes as-fan{from{transform:translate(var(--from),0) scaleX(.6)}to{transform:none}}
+@keyframes as-peek{from{transform:translate(50%,35%) rotate(25deg);opacity:0}42%{opacity:1}75%{transform:translate(-6%,-12%) rotate(-23deg)}to{transform:rotate(-15deg)}}

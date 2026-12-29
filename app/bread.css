@@ -1,0 +1,87 @@
+/* The hand and the third crumb share one sprite. Remove just the original
+   crumb after the choice. Percentages refer to the 343 x 418 René frame. */
+.v-closeup[data-seat=rene]:is([data-trick=crumbsPocket],[data-trick=crumbsToss],[data-trick=crumbsOut],[data-trick^=ctWater]) .vc-actor .v-cel{
+  --cutout:radial-gradient(ellipse 5.18% 4.22% at 67.9% 33.15%,transparent 97%,#000 100%);
+  -webkit-mask-image:var(--cutout);mask-image:var(--cutout)
+}
+.v-closeup[data-seat=rene]:is([data-trick=crumbsPocket],[data-trick=crumbsToss],[data-trick=crumbsOut],[data-trick^=ctWater]) .vc-actor{
+  /* Restore the two fingertips at the edge of the removed crumb. */
+  --tips:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 50'%3E%3Cpath fill='%23ffbb89' stroke='%232b100d' stroke-width='5' stroke-linejoin='round' d='M34 5H20L16 8V14L24 18L36 22M29 46L22 39L16 34H10L8 37V43L13 48L19 50'/%3E%3Cpath fill='%23ffc08d' d='M21 7H34V18L24 15L19 13V9ZM11 37H15L27 47L25 50H24L13 45L11 43Z'/%3E%3C/svg%3E")
+}
+.v-closeup[data-seat=rene][data-trick^=ctWater] .vc-actor:after{
+  content:"";position:absolute;inset:0;background:var(--tips) 72.9% 63.18%/12.83% 21.55% no-repeat;pointer-events:none
+}
+.v-closeup[data-seat=rene][data-trick^=crumbs] .vc-actor:after{
+  content:"";position:absolute;inset:0;
+  background:var(--tips,none) 72.9% 63.18%/12.83% 21.55% no-repeat,
+    linear-gradient(#241524 22%,#53406c 22% 46%,#281a30 46% 64%,#393059 64%) 61.3% 100%/8.6% 7% no-repeat;
+  pointer-events:none
+}
+.vp-bread[data-vignette=crumbsIn] :is(.vb-drop,.vb-shade){opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  /* Travel in units of the crumb itself to keep the hand and lapel aligned
+     at every size. The jacket seam overlaps the crumb as it drops in. */
+  .v-closeup[data-seat=rene]:is([data-trick=crumbsPocket],[data-trick=crumbsToss]) .vc-actor:before{
+    content:"";position:absolute;z-index:1;left:64.05%;top:53.5%;width:8.5%;aspect-ratio:1;
+    background:radial-gradient(circle closest-side,#fff9e9 20%,#ffedd4 52%,#edbc91 73%,#32191a 78%);
+    clip-path:polygon(26% 0,74% 0,74% 6%,86% 6%,86% 18%,94% 18%,94% 29%,100% 29%,100% 71%,92% 71%,92% 83%,80% 83%,80% 94%,67% 94%,67% 100%,30% 100%,30% 94%,17% 94%,17% 84%,7% 84%,7% 72%,0 72%,0 28%,7% 28%,7% 17%,16% 17%,16% 6%,26% 6%);
+    animation:vb-pocket .75s steps(6) both;pointer-events:none
+  }
+  .v-closeup[data-seat=rene][data-trick=crumbsPocket] .vc-actor:after{z-index:2}
+  .v-closeup[data-seat=rene][data-trick=crumbsToss] .vc-actor:before{animation-name:vb-toss}
+  .vp-bread .vb-drop{animation:vb-in .65s steps(5) var(--beat) both}
+  .vp-bread[data-vignette=crumbsIn] .vb-shade{animation:vb-lift .15s steps(4) var(--beat) both}
+  .vp-bread[data-vignette=crumbsOut] .vb-cup{
+    transform-box:view-box;transform-origin:119px 30px;animation:vb-tip 1.7s steps(12) both
+  }
+  .vp-bread .vb-roll{animation:vb-out .7s steps(5) var(--beat) both}
+  .vp-bread[data-vignette=crumbsOut] .vb-shade{animation:vb-land .7s steps(6) var(--beat) both}
+}
+@keyframes vb-pocket{
+  0%,12%{opacity:1;transform:none}
+  44%{transform:translate(-85%,42%)}
+  72%{transform:translate(-94%,215%)}
+  91%{opacity:1;transform:translate(-94%,288%)}
+  100%{opacity:0;transform:translate(-94%,334%)}
+}
+@keyframes vb-toss{
+  0%,10%{opacity:1;transform:none}
+  34%{transform:translate(62%,-226%)}
+  54%{transform:translate(207%,-331%)}
+  72%{opacity:1;transform:translate(356%,-342%)}
+  100%{opacity:0;transform:translate(630%,-204%)}
+}
+@keyframes vb-in{
+  0%{opacity:1;transform:none}
+  24%{transform:translate(calc(var(--dx) * .22),-23px)}
+  48%{transform:translate(calc(var(--dx) * .55),-34px)}
+  70%{transform:translate(calc(var(--dx) * .86),-31px)}
+  86%{opacity:1;transform:translate(var(--dx),-21px)}
+  98%{opacity:1;transform:translate(var(--dx),-9px)}
+  100%{opacity:0;transform:translate(var(--dx),-9px)}
+}
+@keyframes vb-lift{from{opacity:1}to{opacity:0}}
+@keyframes vb-tip{
+  0%,100%{transform:none}
+  11%{transform:translate(-2px,-5px) rotate(-21deg)}
+  22%,41%{transform:translate(-9px,-6px) rotate(-89deg)}
+  52%{transform:translate(-9px,-7px) rotate(-95deg)}
+  62%,72%{transform:translate(-9px,-6px) rotate(-89deg)}
+  90%{transform:translate(-2px,-5px) rotate(-12deg)}
+}
+@keyframes vb-out{
+  0%{opacity:0;transform:translate(var(--dx),-18px)}
+  8%{opacity:1}
+  27%{transform:translate(calc(var(--dx) * .69),-14px)}
+  49%{transform:translate(calc(var(--dx) * .4),0)}
+  64%{transform:translate(calc(var(--dx) * .24),-5px)}
+  80%{transform:translate(calc(var(--dx) * .1),0)}
+  91%{transform:translate(calc(var(--dx) * .04),-1px)}
+  100%{opacity:1;transform:none}
+}
+@keyframes vb-land{
+  0%,26%{opacity:0;transform:translateX(calc(var(--dx) * .69))}
+  49%{opacity:1;transform:translateX(calc(var(--dx) * .4))}
+  80%{transform:translateX(calc(var(--dx) * .1))}
+  100%{opacity:1;transform:none}
+}

@@ -1,0 +1,74 @@
+/* Keep the clickable parts of each prop in its own 224 x 80 scene. */
+.mm-stage button[data-action]{
+  position:absolute;pointer-events:auto;transform:translate(-50%,-50%);
+  padding:0;border:0;border-radius:10%;background:none;box-shadow:none;
+  touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.mm-stage button[data-action]:is(:focus-visible,:hover,:active){
+  background:#ffe5ae18;outline:2px solid #ffd574;outline-offset:-1px;box-shadow:0 0 6px #ffd57466
+}
+.mm-stage .mm-fold,.mm-stage .mm-load,.mm-stage .mm-opening,.mm-stage .mm-heads{opacity:0}
+.mm-stage .mm-imagine{opacity:.86}
+@media(prefers-reduced-motion:no-preference){
+  .mm-stage .mm-pointer{animation:mm-point .85s steps(5) infinite}
+  .mm-stage .mm-spark{animation:mm-shine .32s steps(6) var(--mm-delay) both}
+  .mm-stage .mm-spread{animation:mm-spread .62s steps(14) both}
+  .mm-stage .mm-fold{animation:mm-fold .57s steps(9) var(--mm-delay) both}
+  .mm-stage .mm-unfold{animation:mm-unfold .57s steps(9) var(--mm-delay) both}
+  .mm-stage .mm-imagine{animation:mm-appear .52s steps(8) var(--mm-delay) both}
+  .mm-stage .mm-toss{animation:mm-toss 1.03s steps(21) both}
+  .mm-stage .mm-heads{animation:mm-disappear 1.03s steps(1) both}
+  .mm-stage .mm-mystery{animation:mm-disappear 1.03s steps(1) both reverse}
+  .mm-stage .mm-load{animation:mm-load .68s steps(13) var(--mm-delay) both}
+  .mm-stage .mm-opening{animation:mm-opens .47s steps(8) both}
+  .mm-stage .mm-reveal{animation:mm-show-ball .47s steps(8) both}
+}
+@keyframes mm-point{50%{transform:translateY(-2px)}}
+@keyframes mm-shine{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes mm-spread{
+  0%,10%{transform:translate(var(--mx),var(--my))}
+  85%{transform:translateY(-1px)}
+  100%{transform:none}
+}
+@keyframes mm-fold{
+  0%{opacity:1;transform:none}
+  49%{opacity:1;transform:translateY(-3px) scaleX(.04)}
+  50%,100%{opacity:0;transform:scaleX(0)}
+}
+@keyframes mm-unfold{
+  0%,49%{opacity:0;transform:scaleX(0)}
+  50%{opacity:1;transform:translateY(-3px) scaleX(.04)}
+  88%{transform:scaleX(1.04)}
+  100%{opacity:1;transform:none}
+}
+@keyframes mm-appear{from{transform:translateY(5px);opacity:0}to{transform:none;opacity:.86}}
+@keyframes mm-toss{
+  0%{transform:translate(var(--mx),-4px) scale(.78)}
+  12%{transform:translate(calc(var(--mx)*.6),-12px) scaleY(.08)}
+  24%{transform:translate(calc(var(--mx)*.42),-15px) scaleY(.89)}
+  36%{transform:translate(calc(var(--mx)*.2),-17px) scaleY(.1)}
+  48%{transform:translateY(-17px) scaleY(1)}
+  60%{transform:translateY(-14px) scaleY(.05)}
+  72%{transform:translateY(-10px) scaleY(.86)}
+  82%{transform:translateY(-5px) scaleY(.1)}
+  90%{transform:translateY(2px) scaleY(.9)}
+  100%{transform:none}
+}
+@keyframes mm-disappear{0%{opacity:1}50%,100%{opacity:0}}
+@keyframes mm-load{
+  0%{transform:none;opacity:1}
+  42%{transform:translate(calc(var(--mx)*.52),calc(var(--my) - 13px)) scale(.81)}
+  75%{transform:translate(var(--mx),calc(var(--my) - 6px)) scale(.65);opacity:1}
+  100%{transform:translate(var(--mx),var(--my)) scale(.12);opacity:0}
+}
+@keyframes mm-opens{
+  0%,18%{transform:none;opacity:1}
+  60%{transform:translateY(6px) scaleY(.54);opacity:.9}
+  100%{transform:translateY(9px) scaleY(.2);opacity:0}
+}
+@keyframes mm-show-ball{
+  0%,25%{transform:scale(.3);opacity:0}
+  46%{opacity:1}
+  69%{transform:translateY(-3px) scale(1.05)}
+  100%{transform:none;opacity:1}
+}

@@ -1,0 +1,113 @@
+.v-closeup.v-silent[open]{
+  --size:min(99vw,70vh);--floor:calc(52% + var(--size)*.36)
+}
+.dv-theatre{cursor:default;background:#1c1020}
+.dv-theatre:before{
+  content:"";position:absolute;inset:0 0 auto;height:var(--floor);
+  background:url(assets/visitors/theatre.svg) center top/100% 100% no-repeat;
+}
+.dv-floor{
+  position:absolute;inset:var(--floor) 0 0;border-top:4px solid #2a0b15;
+  box-shadow:inset 0 2px #ba622e,inset 0 6px #5d2017,inset 0 8px #371121;
+  background:radial-gradient(ellipse at 50% 30%,#ffbb6660 8%,#75222433 47%,#230b21bb 90%),
+    url(assets/visitors/wood.svg) center top / 500px 82px repeat,#aa4d27;
+}
+.dv-performer{
+  position:absolute;width:var(--size);height:var(--size);left:50%;top:52%;
+  transform:translate(-50%,-50%);isolation:isolate;
+}
+.dv-performer:before,.dv-performer:after{
+  content:"";position:absolute;z-index:-1;left:-20%;width:140%;top:85%;height:27%;border-radius:50%;
+  background:radial-gradient(ellipse,#ffda77ad 12%,#ffcb6847 62%,transparent 72%)
+}
+.dv-performer:after{
+  background:#39101a99;left:28%;width:44%;top:95.5%;height:5.5%;
+  box-shadow:0 0 0 3px #55201f42;
+}
+.dv-performer img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 2px 1px #32121f88);pointer-events:none
+}
+.dv-performer .v-stage{
+  position:absolute;top:40%;left:0;width:100%;height:50%;filter:none;margin:0;transform:none;
+}
+.dv-performer .v-stage .vp-scene{width:100%;height:100%;max-height:none;filter:drop-shadow(0 3px 1px #2310218a)}
+/* The two fists overlap the upper arcs while the rings move beneath them. */
+.dv-performer .v-stage:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url(assets/visitors/vernon-standing.png) center 80%/100% 200% no-repeat;
+  clip-path:polygon(14.5% 0,14.5% 16%,16% 19%,21% 20%,23% 19%,23% 1%,77% 1%,77% 19%,79% 20%,84% 19%,85.5% 16%,85.5% 0)
+}
+.dv-footlights{
+  position:absolute;inset:94% 0 0;border-top:4px solid #32101b;
+  background:linear-gradient(#d47e3c 0 5%,#8d351e 5% 16%,#37101b 16% 22%,transparent 22%),
+    repeating-linear-gradient(90deg,#491123 0 8px,#6e1b21 8px 18px,#791d20 18px 23px,#32101b 23px 32px);
+}
+.dv-footlights:before{
+  content:"";position:absolute;left:0;width:100%;top:-29px;height:46px;
+  background:radial-gradient(circle at 50% 62%,#fffab1 0 4px,#ffad3d 5px 7px,#69271b 7px 9px,transparent 10px),
+    radial-gradient(circle,#ffb53673,transparent 50%);
+  background-size:clamp(55px,12vw,108px) 100%;background-position:center;
+}
+.dv-theatre:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 7vh #16061999
+}
+@media(max-aspect-ratio:4/5){
+  .dv-theatre:before{background-size:132% 100%}
+  .dv-footlights{top:91%}
+}
+.v-closeup.v-silent .v-dialog-wrap,.v-closeup.v-silent .v-window{display:contents;animation:none}
+.v-closeup.v-silent :is(.v-speaker,.v-line,.v-answers){display:none!important}
+.v-closeup.v-silent .v-window .v-x{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;z-index:4}
+.dv-prop canvas{
+  display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated
+}
+.dv-prop .dv-hit{
+  position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;pointer-events:auto;
+  background:transparent;box-shadow:none;border:0;border-radius:5px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+.dv-prop .dv-hit:focus-visible,.dv-prop .dv-pick:is(:hover,:active){
+  outline:2px solid #ffe580;outline-offset:-2px;background:#ffe5a31f
+}
+.dv-prop .dv-pick{top:5%;width:24%;height:90%;transform:translateX(-50%)}
+.dv-prop .dv-swipe{touch-action:none;cursor:grab}
+.dv-prop .dv-swipe:active{cursor:grabbing}
+.dv-prop .dv-ring-hit:after{
+  content:"";position:absolute;left:50%;top:48%;width:7%;aspect-ratio:1;
+  transform:translate(-50%,-50%);background:#ffed96;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
+}
+.dv-prop .dv-pull:after{left:11%;top:30%}
+.dv-square{transform:translateX(-41.5px)}
+.dv-square .dv-mix{transform:translate(var(--offset),var(--depth))}
+@media(prefers-reduced-motion:no-preference){
+  .dv-ring-hit:after{animation:dv-wink .9s steps(5) alternate infinite}
+  .dv-chosen{animation:dv-choose .58s steps(10) both}
+  .dv-cut{animation:dv-cut .59s steps(9) both}
+  .dv-riffle{animation:dv-interleave .78s steps(12) var(--wait) both}
+  .dv-mix{animation:dv-show .64s steps(14) both}
+  .dv-square{animation:dv-left .36s steps(9) .57s both}
+  .dv-square .dv-mix{animation:dv-show .58s steps(13) reverse both}
+  .dv-guide{animation:dv-hint 1.2s steps(6) infinite}
+  .dv-glow{animation:dv-glint .28s steps(4) .46s both}
+}
+@keyframes dv-wink{from{opacity:.45;scale:.74}to{opacity:1;scale:1.12}}
+@keyframes dv-choose{
+  0%{transform:translateX(var(--from)) scaleX(.04)}
+  65%{transform:translateY(-1px) scaleX(1.05)}
+  100%{transform:none}
+}
+@keyframes dv-cut{0%{transform:translateX(var(--from)) scaleX(.14)}100%{transform:none}}
+@keyframes dv-interleave{
+  0%{transform:translateX(var(--from))}
+  21%{transform:translate(calc(var(--from)*.86),-3px) rotate(var(--tilt))}
+  49%{transform:translate(calc(var(--from)*.36),-1px) rotate(var(--tilt))}
+  75%{transform:translateX(calc(var(--from)*.28))}
+  100%{transform:none}
+}
+@keyframes dv-show{from{transform:translate(var(--offset),var(--depth))}to{transform:none}}
+@keyframes dv-left{from{transform:none}to{transform:translateX(-41.5px)}}
+@keyframes dv-hint{50%{transform:translateX(6px)}}
+@keyframes dv-glint{from{opacity:0}to{opacity:1}}

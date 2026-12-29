@@ -27,6 +27,7 @@ const backupFile=(()=>{
     check(obj(row)&&row.schemaVersion===localData.schema,'存档版本不匹配，请确认使用的是新版魔法小屋。');
     check(!('storageId' in row)&&!('rollback' in row)&&!('cloudSync' in row)&&id(row.vaultId)&&int(row.revision));
     check(obj(row.settings)&&['sound','fire','music','guide'].every(k=>typeof row.settings[k]==='boolean'));
+    check(visitorStorage.valid(row.visitorData),'练习或访客记录格式异常，请检查备份。');
     items(row.tricks);items(row.notes);items(row.files);
     for(const t of row.tricks){
       for(const field of ['name','author','effect','method','source','category','review','performance','recorded','link'])

@@ -46,10 +46,11 @@ const backup=(()=>{
       const undo=!!preview.undo;
       box.innerHTML='<h3>'+(undo?'恢复前的存档':'核对备份')+'</h3><p class="save-date">'+date(preview.at)+
         (undo?' · 本机保留':(' · '+fileSize(preview.size)))+'</p>'+ledger(preview.data)+omissions(preview.data,true)+
+        '<p class="save-note">'+(preview.data.visitorData?'牌序练习、访客记录和设置会一并恢复。':'旧存档不含访客数据，将保留本机的牌序练习、访客记录和访客设置。')+'</p>'+
         '<p class="save-warning">确认后只替换当前小屋的资料，不会合并。可撤销最近一次恢复。</p>'+
         '<div class="save-decide">'+button('cancel','取消')+button('confirm',undo?'撤销恢复':'恢复备份','primary')+'</div>';
     }else{
-      box.innerHTML='<p class="save-note">换设备时，把导出的 .mcbak 文件传到另一台设备，再点「从文件恢复」。恢复会替换本机资料。</p>'+ledger()+omissions(records)+options()+
+      box.innerHTML='<p class="save-note">换设备时，把导出的 .mcbak 文件传到另一台设备，再点「从文件恢复」。牌序练习、访客记录和设置会一并导出。</p>'+ledger()+omissions(records)+options()+
         '<div class="save-buttons">'+button('export',exportTitle(),'primary')+
         button('choose',icon('saveIn')+'从文件恢复')+'</div>'+
         (records.rollback?'<button class="save-undo" data-save="undo">'+icon('undo')+

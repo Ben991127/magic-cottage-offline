@@ -1,0 +1,22 @@
+.ae-palm button{
+  position:absolute;pointer-events:auto;padding:0;border:0;border-radius:7%;
+  background:transparent;box-shadow:none;touch-action:manipulation;cursor:pointer;
+  -webkit-tap-highlight-color:transparent
+}
+.ae-palm button.ae-palm-pad{touch-action:none;cursor:crosshair}
+.ae-palm button:is(:focus-visible,:hover,:active){
+  outline:2px solid #ffd574;outline-offset:-1px;box-shadow:0 0 6px #ffd57488
+}
+@media (prefers-reduced-motion:no-preference){
+  .ae-palm-shuffle{animation:ae-palm-shuffle .35s steps(8) 2}
+  .ae-palm-arrive{animation:ae-palm-arrive .68s steps(16) both}
+  @keyframes ae-palm-shuffle{
+    50%{transform:translateX(var(--ae-offset)) rotate(6deg)}
+  }
+  @keyframes ae-palm-arrive{
+    from{opacity:0;transform:translate(-105px,21px) rotate(-90deg) scale(.28,.01)}
+    30%{opacity:1;transform:translate(-65px,5px) rotate(-42deg) scale(.53,.19)}
+    80%{transform:translateY(-1px) scale(1.03)}
+    to{transform:none}
+  }
+}

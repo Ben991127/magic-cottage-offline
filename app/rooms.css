@@ -1,0 +1,130 @@
+/* All positions follow the illustration, including on narrow phones. The PC
+   shortcuts live outside .world, so they never affect the art's coordinates. */
+#cottage.indoor {
+  --room-width:100%;
+  background:#aa4e15;
+}
+html:not(.computer) #cottage {width:min(100%,54vh)}
+.computer #cottage.indoor {--room-width:min(53%,53vh)}
+.computer #cottage.indoor :is(.world,header) {width:var(--room-width)}
+.computer #cottage.indoor .pc-room {left:calc(var(--room-width) + 20px)}
+.indoor header {padding-top:3.1vh}
+.attic header {padding-top:1.45vh}
+.attic .location h1 {font-size:clamp(13px,min(5.4vw,2.5vh),30px)}
+
+/* Keep the guide on the wall or in the empty corridor, away from handles. */
+#cottage.indoor .jia-stop {
+  --size:clamp(34px,min(15vw,7.15vh),86px);
+  --near:calc(var(--room-width) * .075);
+  --far:calc(var(--room-width) * .93 - var(--size));
+  z-index:7;
+}
+#cottage.tavern .jia-stop {top:7.7%;--far:calc(var(--room-width) * .825 - var(--size))}
+#cottage.tavern .jia-stop.away {top:15.6%}
+#cottage.study .jia-stop {top:9.4%}
+#cottage.study .jia-stop.away {top:2.4%}
+#cottage.attic .jia-stop {
+  top:20%;
+  --near:calc(var(--room-width) * .01);
+  --far:calc(var(--room-width) * .965 - var(--size));
+}
+
+/* The original animal atlas and pouring SVG still animate as before. The
+   entire SVG moves together so the shaker stays aligned with the glass. */
+.tavern .fox {left:.6%;top:22.45%;width:19.5%;height:12.65%}
+.tavern .countertop {inset:17.2% auto auto .35%;width:53%;height:58.5%}
+.tavern .rabbit {left:44.6%;top:32.6%;width:14%;height:12.7%}
+.tavern .cat {left:35%;top:84.8%;width:20.2%;height:8.1%}
+.tavern .at-bar {inset:23% auto auto 0;width:52.5%;height:30%;border-radius:0 62% 40% 0}
+.tavern .at-tricks {inset:65.6% 0 auto auto;width:46.5%;height:28.5%;border-radius:42%}
+.tavern .at-tricks:before {left:55.8%;top:17%;width:83%;height:57%}
+.study .at-notes {inset:51.5% auto auto 14%;width:79.5%;height:30%;border-radius:10%}
+.attic .owl {left:11.8%;top:6.8%;width:24.4%;height:8.9%}
+.attic .at-books {inset:15.2% auto auto 12.7%;width:64.3%;height:25.9%}
+.attic .at-resume {inset:71% auto auto 29%;width:33.8%;height:23.5%}
+.attic .title-on-book {
+  left:62.3%;top:39.4%;width:45%;
+  font-size:min(3.08vw,1.45vh);line-height:1.29;letter-spacing:.02em;
+}
+
+/* The two courtyard paintings use the same 852 x 1846 facade. Both already
+   have dark glass, so fade in warm panes only when the floor has focus. */
+#cottage.outside {--facade:url("assets/visitors/garden.png")}
+#cottage.outside.v-moon {--facade:url("assets/visitors/night.png");background-color:#034359}
+.outside .world {bottom:0}
+.outside .world:after {display:none}
+.outside .board {left:5%;bottom:3.7%}
+.outside .at-attic {--start:17.5%;--size:15%}
+.outside .at-study {--start:32.5%;--size:9%}
+.outside .at-tavern {--start:41.5%;--size:19.5%}
+.outside .haze {left:25.6%;top:20.6%;width:4.7%;height:2.9%}
+.outside.v-moon .haze:before,.outside.v-moon .haze:after {background:#b194f0}
+.outside .house-light :is(.pane,.round-pane) {
+  background:linear-gradient(135deg,#ffe878,#ffae12 56%,#f88905);
+  box-shadow:inset 0 0 5px #cc530d,0 0 12px #ffbd2a95;opacity:0;
+}
+.outside .round-pane {left:45%;top:25.46%;width:9.7%;height:4.37%}
+.outside .pane {top:35.28%;width:9.25%;height:4.24%}
+.outside .left-pane {left:32.2%}
+.outside .right-pane {left:58.48%}
+.outside .world[data-focus=attic] .round-pane,
+.outside .world[data-focus=study] .pane {opacity:1}
+.outside .house-light :is(.pane,.round-pane):before,
+.outside .house-light :is(.pane,.round-pane):after {background:#773516}
+.outside .doorway {
+  inset:49.2% auto auto 42.85%;width:14.2%;height:9.32%;
+  border-radius:50% 50% 0 0 / 35.2% 35.2% 0 0;overflow:hidden;
+  background:linear-gradient(#ad4b0c,#ffaf30 32%,#ffec90 82%,#ffbf35);
+}
+.outside .door-leaf {
+  display:block;width:100%;height:100%;border-radius:inherit;transform-origin:left center;
+  background:var(--facade) 49.94% 54.26% / 704.225% 1072.96% no-repeat;
+  box-shadow:inset -2px 0 #552009;
+}
+.outside .world[data-focus=tavern] .door-leaf {transform:scaleX(.84)}
+.outside .world[data-focus=tavern] .at-tavern:before {
+  content:"";position:absolute;inset:87% 39% 0 54%;
+  background:linear-gradient(#fff4a9aa,transparent);clip-path:polygon(21% 0,60% 0,100% 100%,0 100%);
+}
+
+/* Desktop keeps the continuous wide yard behind the new, more distant house.
+   The board is still a live control, independent of the facade and its doors. */
+.computer #cottage.outside {background:#7b7426}
+.computer #cottage.outside:before {
+  content:"";position:absolute;inset:0;
+  background:url("assets/courtyard.svg") center/100% 100% no-repeat;
+}
+.computer #cottage.outside.v-moon:before {background-image:url("assets/visitors/courtyard-night.svg")}
+.computer #cottage.outside .world {
+  inset:74.5% auto auto 26.5%;height:min(150cqh,116.5cqw);width:min(72cqh,54cqw);
+  translate:-50% -60.7%;
+}
+/* The night bench includes the guest, cup and their shadow on the grass. */
+.computer #cottage.outside.v-moon .world .art {
+  --bench:32% 60%,29.4% 62.6%,24% 62.7%,22.5% 62%,22% 63.7%,23.6% 64.2%,
+    22.5% 66.7%,20% 66.9%,23.8% 67.8%,22.3% 68.8%,20% 69.4%,22.6% 71.8%,
+    22% 72.7%,17.5% 72.5%,15% 71.5%,11.6% 72.8%,7.5% 72.6%,4% 70%,5.2% 67%,
+    3% 66.5%,3% 60.4%,9% 60%,7% 59.7%,5.5% 58.2%,6% 57%,8.5% 55.8%,
+    11.2% 55.4%,14.4% 55.5%,16.8% 56.4%,18.1% 58.8%,17.4% 59.8%,19.8% 59.8%;
+}
+.computer #cottage.outside .world .art {
+  animation:none;
+  --bench:32% 60%,29% 62.5%,24% 62.6%,22% 61.5%,21.7% 61.5%,21% 63.5%,
+    18% 63.5%,17% 62.8%,8.2% 63.2%,8% 63.8%,5.6% 63.8%,5.4% 63.3%,
+    4.1% 63.2%,4.1% 62.1%,3% 61.9%,3% 61.2%,4% 60.6%,3.4% 60.3%,3.4% 58%,
+    18.8% 57.7%,19.8% 58.3%;
+  clip-path:polygon(48.1% 17.7%,51.6% 17.7%,53.2% 18.6%,53.2% 19.4%,54.6% 19.6%,
+    61.5% 23.9%,71.5% 29.8%,80.4% 35.25%,80.4% 35.8%,82.9% 37%,82.9% 38%,
+    80.6% 39.35%,79.4% 39.35%,79.4% 60%,62% 60%,61.8% 60.7%,38.3% 60.7%,38.3% 60%,
+    var(--bench),19.8% 39.35%,18.2% 39.35%,16% 38%,16% 37%,17.3% 35.8%,16.8% 35.5%,
+    18.9% 31.6%,18.8% 31%,21.5% 28%,23.15% 26%,23.15% 22.7%,21.8% 22.7%,
+    21.8% 21.1%,22.5% 20.7%,33.2% 20.7%,34.1% 21.1%,34.1% 22.7%,32.75% 22.7%,
+    32.75% 24.5%,37.7% 24.5%,46.65% 19.3%,46.65% 18.6%);
+}
+.computer #cottage.outside .world:before {inset:59% 16% auto;width:68%;height:2.4%}
+.computer #cottage.outside.v-moon .world:after {
+  content:"";position:absolute;display:block;inset:0;pointer-events:none;
+  background:var(--facade) center/100% 100% no-repeat;
+  translate:0 2.5%;
+  mask-image:radial-gradient(ellipse 13% 6.24% at 80.55% 15.2%,black 56%,transparent);
+}
