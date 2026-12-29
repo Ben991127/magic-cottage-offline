@@ -4,7 +4,7 @@ set -eu
 export LC_ALL=C
 source_dir="${SRCROOT:?}/../app"
 manifest="$SRCROOT/../assets.txt"
-destination="${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}/Cottage"
+output="${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}/Cottage"
 
 for directory in "$source_dir" "$source_dir/assets" "$source_dir/vendor"; do
     if [ ! -d "$directory" ] || [ -L "$directory" ]; then
@@ -13,8 +13,11 @@ for directory in "$source_dir" "$source_dir/assets" "$source_dir/vendor"; do
     fi
 done
 
-# Recreate this generated folder so deleted assets do not survive incremental builds.
-rm -rf "$destination"
+# Xcode's script sandbox allows writing the declared output, not its children.
+# Assemble the whole directory in the target's scratch space before replacing it.
+scratch=$(mktemp -d "${TEMP_DIR:?}/Cottage.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+destination="$scratch/Cottage"
 mkdir -p "$destination/assets" "$destination/vendor"
 while IFS= read -r name || [ -n "$name" ]; do
     if ! printf '%s\n' "$name" | grep -Eq '^((assets|vendor)/)?[A-Za-z0-9][A-Za-z0-9_.-]*\.(html|js|css|svg|png|txt)$' ||
@@ -30,3 +33,8 @@ for required in index.html app.js local-data.js backup.js; do
         exit 1
     fi
 done
+
+if [ -e "$output" ]; then
+    mv "$output" "$scratch/previous"
+fi
+mv "$destination" "$output"
