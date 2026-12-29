@@ -1,0 +1,99 @@
+/* Wide desktop shell. The Android WebView never enables this class. */
+html.computer{--rail:clamp(182px,15.5vw,232px);--gutter:clamp(19px,1.9vw,42px)}
+.computer body{background:#472614}
+#pc-nav{position:fixed;inset:0 auto 0 0;width:var(--rail);display:flex;flex-direction:column;gap:clamp(4px,.75vh,10px);padding:clamp(12px,2.3vh,30px) clamp(12px,1.15vw,20px) 16px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;color:#ffeac0;user-select:none;
+ background:linear-gradient(90deg,#230d072e,transparent 9%,transparent 91%,#260c0640),repeating-linear-gradient(0deg,transparent 0 3px,#59271916 3px 6px,transparent 6px 17px),linear-gradient(178deg,#61321e,#472419 45%,#361a12);
+ border-right:3px solid #31170f;box-shadow:inset -3px 0 #a75c2d,inset -5px 0 #773919,inset 0 4px #824723}
+#pc-nav>*{flex-shrink:0}
+#pc-nav button:focus-visible{outline:2px solid #ffdc82;outline-offset:1px}
+.pc-brand.brand{width:100%;flex-direction:column;gap:6px;font-size:clamp(23px,1.88vw,30px);margin-bottom:5px;align-items:center}
+.pc-brand.brand img{width:clamp(61px,8.2vh,96px)}
+.pc-brand.brand span{font-size:.39em;color:#f1b76d}
+.pc-divider{height:2px;background:#311711aa;box-shadow:0 1px #ac63468c;position:relative;margin:clamp(8px,1.45vh,21px) 6px}
+.pc-divider:before{content:"";position:absolute;top:-3px;left:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);background:#e5a150;box-shadow:0 0 0 3px #50281a}
+.pc-link{display:flex;align-items:center;justify-content:flex-start;min-height:clamp(42px,5.95vh,58px);gap:clamp(9px,1vw,15px);padding:0 clamp(8px,1vw,16px);width:100%;border-radius:6px;font-size:clamp(15px,1.16vw,18px);font-weight:600;white-space:nowrap;letter-spacing:.04em;text-shadow:0 2px #281109;transition:background-color .14s}
+.pc-link>.icon,.pc-link>img{width:1.65em;height:1.65em;object-fit:contain;filter:drop-shadow(0 2px 0 #2b120b66)}
+.pc-link[aria-current=page]{color:#492512;background:linear-gradient(#ffd488,#f1ae5b);box-shadow:inset 0 3px #ffe7ad,inset 0 -3px #b8652f,0 0 0 2px #32170f,0 3px 0 #29140f;text-shadow:0 1px #ffeeb7}
+.pc-link:not([aria-current]):hover,.pc-utils [data-jump=sound]:hover{background:#a455304e;color:#ffde94}
+#pc-nav .pc-space{flex:1}
+.pc-guide{display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;color:#eec390}
+.pc-guide:hover{color:#ffeac7}
+.pc-guide .jia-portrait{width:clamp(34px,5.5vh,62px);transition:translate .2s}
+.pc-guide:hover .jia-portrait{translate:0 -4px}
+.pc-link[data-jump=backup]{gap:8px;letter-spacing:0;padding:0 5px;font-size:14px;min-height:38px}
+.pc-link small{margin-left:auto;font-size:12px;color:#f8c58d;font-weight:400}
+.pc-utils{display:flex;align-items:center;justify-content:space-between}
+.pc-utils .pc-link{padding:0 6px;width:auto;min-height:36px;font-size:14px;gap:8px}
+.pc-utils .icon{width:22px;height:22px;color:#f7c889}
+.pc-utils [data-jump=sound]{display:grid;place-items:center;width:36px;height:36px;border-radius:5px}
+@media(max-height:710px){
+ #pc-nav{gap:3px;padding-block:10px}
+ .pc-divider{margin-block:7px}
+ .pc-brand.brand{font-size:21px;gap:0}
+ .pc-brand.brand img{width:51px}
+ .pc-link{min-height:40px;font-size:15px}
+}
+.computer #cottage{margin-left:var(--rail);width:calc(100% - var(--rail));box-shadow:none}
+.computer #panels.pc-surface>.full-screen,.computer #panels.pc-surface>.shade{left:var(--rail);padding:0;background:#ffefc9}
+.computer .pc-surface .journal{width:100%;max-width:none;height:100%;max-height:100%;border:none;box-shadow:none;border-radius:0}
+.computer .pc-surface :is(.tricks,.notes)>.panel-head{min-height:clamp(62px,8.6vh,82px);padding:10px var(--gutter);background:linear-gradient(#ffe5ae,#f4cd8c);border-radius:0;border-bottom:1px solid #ba8246;box-shadow:inset 0 3px #fff0ba,inset 0 -2px #dba463;justify-content:flex-start}
+.computer .pc-surface :is(.tricks,.notes)>.panel-head h2{font-size:clamp(21px,1.65vw,28px)}
+.computer .journal.welcome{width:480px}
+.computer .welcome .intro{font-size:15px;line-height:1.8}
+.computer .welcome .tour{padding-inline:18px}
+.computer .welcome .jia-note{text-align:center}
+.computer .welcome .jia-greeting{gap:19px}
+.computer .welcome .jia-greeting h2{font-size:24px}
+.computer .welcome .pages{padding-inline:32px}
+.computer .welcome .primary{width:88%}
+/* The original rooms keep their hotspot coordinates, with a wide field to the right. */
+.computer .outside header{display:none}
+.computer #cottage.indoor{background:linear-gradient(0deg,#26120736,transparent 30%),repeating-linear-gradient(to bottom,#b4632c 0 4.9vh,#92441d 5vh 5.45vh,#bd6c32 5.6vh 5.9vh)}
+.computer .indoor .world{right:auto;width:min(53%,61vh);box-shadow:6px 0 #8d421b,9px 0 #743411,14px 0 #da8b43,18px 0 #7e3816,20px 0 30px #50250f66}
+.computer .indoor header{width:min(53%,61vh)}
+.computer .indoor .jia-stop{--near:4%;--far:calc(min(53%,61vh) - 3% - var(--size))}
+.pc-room{position:absolute;top:50%;left:calc(min(53%,61vh) + 20px);right:0;display:flex;flex-direction:column;align-items:center;gap:20px;transform:translateY(-50%)}
+.pc-room button{display:flex;align-items:center;gap:20px;text-align:left;background:#ffedbc;border-radius:8px;padding:22px;width:min(78%,460px);border:3px solid #642f16;box-shadow:0 4px #4d1c0f,0 9px 15px #38150733,inset 0 0 0 3px #e9ae61}
+.pc-room button:hover{background:#fff5d1;transform:translateY(-2px)}
+.pc-room button>.icon:first-child{width:48px;height:48px}
+.pc-room button>.icon:last-child{margin-left:auto;color:#934925}
+.pc-room button>span{min-width:0}
+.pc-room b{display:block;font-size:21px}
+.pc-room small{display:block;font-size:14px;margin-top:4px;color:#8e532e;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.pc-room .pc-out{font-weight:bold;width:auto;font-size:14px;padding:8px 18px;gap:5px;background:#ffcb7a}
+.pc-room .pc-out>.icon:first-child{width:20px;height:20px}
+/* A wide, continuous courtyard. The door, lights and smoke stay in their own coordinate system. */
+.computer #cottage.outside{container-type:size;background:#ffad62 url("assets/courtyard.svg") center/100% 100% no-repeat}
+.computer .outside .world{inset:auto auto 18% 26%;height:min(107cqh,101cqw);width:min(53cqh,49cqw);translate:-50% 16.25%}
+.computer .outside .world:after{display:none}
+.computer .outside .world:before,.computer .outside .board:hover{filter:brightness(1.055)}
+.computer .outside .world:before{content:"";position:absolute;top:81.8%;left:-4%;width:108%;height:4%;background:#47200c55;clip-path:polygon(5% 15%,93% 15%,93% 28%,97% 28%,97% 56%,100% 56%,100% 78%,84% 78%,84% 88%,61% 88%,61% 100%,21% 100%,21% 86%,2% 86%,2% 71%,0 71%,0 44%,5% 44%)}
+.computer .outside .world .art{position:relative;clip-path:polygon(48% 12.6%,52.5% 12.6%,55% 14%,55% 15.4%,60% 17.4%,60% 18.3%,64% 20%,64% 21.4%,69% 23.4%,69% 24.1%,74% 26.5%,74% 27.4%,78% 29.5%,78% 30.5%,83% 32.4%,83% 33.4%,87.4% 35.5%,87.4% 36.4%,92% 38.8%,92% 39.8%,96.3% 41.8%,96.3% 42.9%,99.2% 44.9%,99.2% 46.5%,95.4% 48.8%,94.3% 48.8%,94.5% 78.5%,95% 78.5%,95% 83.15%,67.8% 83.15%,67.7% 83.72%,32.2% 83.72%,32.2% 83.15%,5% 83.15%,5% 78.5%,5.5% 78.5%,5.5% 48.8%,4.5% 48.8%,.8% 46.5%,.8% 44.8%,2.7% 43.4%,2% 43%,4.3% 40%,3.6% 39.8%,5.7% 36.9%,5% 36.5%,7.2% 33.5%,6.6% 33%,9.8% 30%,9.3% 29%,12% 26.6%,12% 21.4%,10.2% 21.4%,10.2% 18.9%,11.7% 18.2%,25.1% 18.2%,27% 19%,27% 21.5%,25.1% 21.5%,25.1% 23.9%,31.5% 23.9%,37% 21.4%,37% 20%,41% 18.5%,41% 17.4%,45.2% 15.4%,45.2% 14%)}
+.computer .outside .board{left:52.4%;bottom:24%;width:43%;font-size:clamp(15px,min(1.64cqw,2.35cqh),27px);padding:.64em;box-shadow:inset 0 3px #ffbd64,inset 3px 0 #f5aa57,inset -3px -3px #723216,0 4px #3d1e10,0 9px 9px #24190536}
+.computer .outside .board:before,.computer .outside .board:after{height:10cqh;width:4%;box-shadow:inset 4px 0 #cf7c30,inset -4px 0 #693619,0 4px #47200c66}
+.computer .outside .slate{padding:1.05em 1.15em 1.28em}
+.computer .outside .board-heading{padding-bottom:.7em}
+.computer .outside .chalk{margin-top:.7em;line-height:2.15}
+.computer .outside .chalk-sticks{height:7px;width:29px;box-shadow:inset 0 -2px #c6bd9c,34px 0 #fbac85}
+.computer .outside .haze{overflow:visible}
+@media(max-width:999px),(max-height:569px){
+ html.computer{--rail:74px}
+ #pc-nav{padding:10px 8px 10px 6px;gap:3px}
+ #pc-nav :is(.pc-link,.pc-guide,.pc-brand){justify-content:center;gap:0;padding:0;font-size:0;min-height:39px}
+ #pc-nav .pc-link>.icon,#pc-nav .pc-link>img{height:25px;width:25px}
+ #pc-nav .pc-brand img{width:48px}
+ #pc-nav :is(.pc-brand div,.pc-link small){display:none}
+ #pc-nav .pc-guide .jia-portrait{width:34px}
+ #pc-nav .pc-divider{margin-block:6px}
+ #pc-nav .pc-utils{flex-direction:column}
+ #pc-nav .pc-utils button{width:100%}
+}
+@media(max-height:545px){
+ #pc-nav{padding-block:6px;gap:1px}
+ #pc-nav .pc-divider{margin-block:4px}
+ #pc-nav :is(.pc-link,.pc-guide,.pc-brand){min-height:35px}
+}
+@media (max-height:599px){
+ .computer .pc-surface :is(.notes,.tricks)>.panel-head{min-height:55px;padding-block:7px}
+ .computer .outside .board{font-size:clamp(14px,2.6vh,16px)}
+}

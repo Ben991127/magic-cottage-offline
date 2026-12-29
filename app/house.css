@@ -1,0 +1,85 @@
+.world {touch-action:none;user-select:none}
+.world img {pointer-events:none}
+.house-light,.countertop {position:absolute;inset:0;pointer-events:none}
+.house-light {z-index:1}
+.house-light>i {position:absolute;display:block}
+.house-light .pane,.house-light .round-pane {
+ background:linear-gradient(135deg,#445062,#272634 52%,#42282c);
+ box-shadow:inset 0 0 9px 3px #1f1110;transition:opacity .11s;
+}
+.round-pane {left:43%;top:25.8%;width:14%;height:6.85%;border-radius:100%}
+.pane {top:41.94%;width:13%;height:7.02%}
+.left-pane {left:24.25%}
+.right-pane {left:63.25%}
+.house-light :is(.pane,.round-pane):before,.house-light :is(.pane,.round-pane):after {content:'';position:absolute;background:#55260e}
+.house-light :is(.pane,.round-pane):before {width:9%;height:100%;left:45%}
+.house-light :is(.pane,.round-pane):after {height:9%;width:100%;left:0;top:45%}
+.world[data-focus=attic] .round-pane,.world[data-focus=study] .pane {opacity:0}
+.world[data-focus=attic] .at-attic,.world[data-focus=study] .at-study {background:radial-gradient(ellipse,#ffce491c,transparent 69%)}
+.doorway,.countertop {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.doorway{opacity:0}
+.door-leaf{transform-origin:339px 1340px;transition:transform .24s ease-out}
+.world[data-focus=tavern] .doorway{opacity:1}
+.world[data-focus=tavern] .door-leaf{transform:scaleX(.925)}
+.pal {position:absolute;z-index:2;touch-action:none;border-radius:25%;filter:drop-shadow(1px 3px 1px #40160c50)}
+.pal:active {filter:brightness(1.12) drop-shadow(0 2px 3px #ffcb64)}
+@media(hover:hover){.pal:hover{filter:brightness(1.08) drop-shadow(0 2px 3px #ffd88b80)}}
+.cel {position:absolute;display:block;inset:0;overflow:hidden;pointer-events:none}
+.cel img {position:absolute;max-width:none}
+.fox {left:0;top:15.3%;width:30.5%;height:18.9%}
+.fox {pointer-events:none}
+/* The sprite atlas has a large empty margin. Only the silhouette should receive taps. */
+.fox:after {content:'';position:absolute;inset:0;pointer-events:auto;
+  clip-path:polygon(10% 18%,15% 11%,26% 14%,36% 21%,46% 15%,55% 5%,60% 5%,65% 17%,64% 33%,75% 45%,71% 55%,59% 62%,71% 77%,77% 88%,69% 95%,51% 95%,45% 91%,33% 96%,14% 94%,8% 87%,12% 75%,19% 66%,5% 51%,11% 46%,8% 31%)}
+.fox .serving,.fox.moving .rest,.cat .awake,.cat.moving .rest,.rabbit .other,.rabbit.changed .rest {visibility:hidden}
+.fox.moving .serving,.cat.moving .awake,.rabbit.changed .other {visibility:visible}
+.rabbit {left:44.4%;top:30%;height:18.6%;width:20.8%}
+.rabbit.changed {animation:sit .27s steps(4)}
+@keyframes sit {45%{translate:0 -5%}}
+.cat {left:4.2%;top:67%;width:30%;height:12%}
+.cat:before {content:'';position:absolute;width:89%;left:6%;bottom:0;height:23%;background:#5e210a75;border-radius:50%}
+.cat:not(.moving) .rest {animation:doze 3.2s steps(3) infinite}
+.cat.moving .awake {animation:meow .91s steps(5)}
+@keyframes doze {50% {translate:0 -1.8%}}
+@keyframes meow {0%,100%{translate:0 1%}20%,44%{translate:0 -4%}65%{translate:0 -1%}}
+.owl {left:62.8%;top:26.8%;width:34.8%;height:12.8%}
+.owl :is(.up,.down),.owl.moving .rest{opacity:0}
+.owl.moving {animation:hop .28s steps(4) 2}
+.owl.moving .up {animation:up-stroke .28s steps(1) 2}
+.owl.moving .down {animation:down-stroke .28s steps(1) 2}
+@keyframes hop {45%{translate:0 -8%}}
+@keyframes up-stroke {0%{opacity:1}47%{opacity:0}}
+@keyframes down-stroke {0%{opacity:0}47%{opacity:1}100%{opacity:0}}
+.countertop {z-index:3}
+.shaker {transform-origin:256px 453px}
+.liquid {transform:translateY(42px)}
+.filled .liquid {transform:none}
+.pour-stream {opacity:0;transform-origin:328px 485px}
+.pouring .shaker {animation:serve 2.15s ease-in-out both}
+.pouring .shaker-shadow {animation:grasp 2.15s ease both}
+.pouring .pour-stream {animation:pour 2.15s linear both}
+.pouring .liquid {animation:fill-glass 2.15s linear both}
+@keyframes grasp {0%,100%{opacity:.52}12%,88%{opacity:0}}
+@keyframes serve {
+  0%,100%{transform:none}
+  10%,91%{transform:translate(-18px,-9px) rotate(23deg)}
+  19%,78%{transform:translate(17px,16px) rotate(117deg)}
+  51%{transform:translate(19px,13px) rotate(122deg)}
+}
+@keyframes pour {
+  0%,18%,79%,100% {opacity:0;transform:scaleY(0)}
+  20% {opacity:1;transform:scaleY(.25)}
+  24% {opacity:1;transform:scaleY(.98)}
+  68%,75% {opacity:1;transform:scaleY(.66)}
+}
+@keyframes fill-glass {0%,23%{transform:translateY(42px)}72%,100%{transform:none}}
+
+
+.indoor .world[data-focus=bar] .at-bar:before,.indoor .world[data-focus=tricks] .at-tricks:before,
+.indoor .world[data-focus=notes] .at-notes:before,.indoor .world[data-focus=books] .at-books:before,
+.indoor .world[data-focus=resume] .at-resume:before {opacity:.46;animation:none}
+.indoor .at-books:before {background:radial-gradient(ellipse,#ffdf8d5c,transparent 68%)}
+.world[data-focus=resume] .title-on-book {color:#fff5c9;text-shadow:0 0 10px #fecc61}
+.outside .world[data-picked] .hotspot[aria-pressed=true]:after {content:'';position:absolute;pointer-events:none;width:4.5%;aspect-ratio:1;background:#ffe991;clip-path:polygon(45% 0,58% 0,65% 36%,100% 45%,100% 55%,65% 62%,56% 100%,45% 100%,36% 63%,0 55%,0 45%,36% 36%);inset:25% 17% auto auto;animation:glint .9s steps(6) infinite alternate}
+@keyframes glint {to{opacity:.48;transform:scale(.66)}}
+#toast {z-index:6}

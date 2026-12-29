@@ -1,0 +1,43 @@
+button.board { text-align:left; cursor:pointer; }
+.board:active { filter:brightness(1.12); }
+.board-heading .icon:last-child {width:1em;height:1em;}
+.chalk p { min-width:0;gap:.5em; }
+.chalk p>span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chalk-story {display:flex; max-width:100%}
+.chalk-story span {flex:none}
+.chalk-story em {font-style:normal;color:#ffe29a;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.journal.blackboard { width:min(100%,440px); background:#213b33; color:#fff7d5; }
+.blackboard .pages { padding:12px 18px 20px; background:radial-gradient(ellipse at 30% 10%,#375349,#213b33); }
+.chalk-tools,.chalk-label,.chalk-link,.chalk-edit div { display:flex; align-items:center; gap:10px; }
+.chalk-tools { justify-content:space-between; padding:2px 0 12px; }
+.chalk-tools time { font-size:15px; letter-spacing:.04em; }
+[data-chalk] { font-size:14px; font-weight:bold; min-height:36px; color:#ffe296; padding:0 4px; }
+[data-chalk=refresh],[data-chalk=save] { background:#fbd585; color:#492513; border:2px solid #613b1c; border-radius:7px; box-shadow:inset 0 2px #fff0ae,0 2px #1a2922; padding:0 14px; }
+.blackboard button:active { transform:translateY(1px); }
+.chalk-line { padding:9px 0 14px; border-top:2px dashed #faedbd50; }
+.chalk-label { font-size:14px; color:#ffde90; }
+.chalk-label time,.chalk-fallback { color:#cadac7; font-size:13px; }
+.chalk-label [data-chalk=edit],.chalk-label [data-chalk=reset],.chalk-label [data-chalk=cancel] { margin-left:auto; }
+.chalk-label [data-chalk=reset]+button {margin-left:0}
+.chalk-range {display:flex;align-items:center;gap:6px;background:#132e2770;border:1px solid #f0d49370;padding:0 10px;border-radius:7px}
+.chalk-range .icon {height:12px;width:12px}
+.chalk-ranges {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.chalk-ranges button {display:flex;align-items:center;justify-content:space-between;padding:8px 10px;min-height:43px;background:#18342c99;color:#fff3cf;border:1px solid #bdc39a8f;border-radius:6px;font-size:15px}
+.chalk-ranges [aria-pressed=true] {background:#ffdc91;color:#542c17;border-color:#874821;box-shadow:inset 0 2px #fff3bb,0 2px #1a2922}
+.chalk-ranges .icon {width:16px;height:16px}
+.chalk-ranges [aria-pressed=false] .icon {visibility:hidden}
+.blackboard button:focus-visible {outline-color:#ffedbf}
+.chalk-line .range-hint {font-size:14px;color:#f7e9c5}
+.chalk-link,.chalk-line p { font-size:18px; line-height:1.5; padding:3px 0; text-align:left; overflow-wrap:anywhere; white-space:pre-wrap; }
+.chalk-link { justify-content:space-between; width:100%; min-height:44px; gap:4px; font-size:clamp(16px,4vw,17px); padding-top:8px; }
+.chalk-link strong { min-width:0; font-weight:500; text-wrap:balance; }
+.chalk-link em.short { white-space:nowrap; }
+.chalk-link em { color:#ffe099; font-style:normal; font-weight:bold; }
+.chalk-link .icon { width:14px; height:14px; color:#f8d682; flex:none; }
+.chalk-line .no-match { font-size:16px; color:#d0decf; }
+.chalk-help { font-size:13px; line-height:1.6; color:#d0decf; border-top:2px dashed #faedbd50; padding-top:12px; }
+.chalk-edit label { font-size:14px; color:#ffdf98; }
+.chalk-edit textarea { color:#412813; }
+.chalk-edit div { justify-content:flex-end; margin-top:6px; }
+.blackboard .pages.editing .chalk-help, .editing .chalk-line:not(.writing), .editing .chalk-tools button {display:none;}
+@media (max-width:345px) { .chalk-label {gap:4px;font-size:13px;} .chalk-range{padding-inline:6px;} .chalk-fallback{font-size:12px;} .blackboard .pages {padding-inline:12px;} }

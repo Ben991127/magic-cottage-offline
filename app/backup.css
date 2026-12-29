@@ -1,0 +1,43 @@
+.journal.backup {width:min(100%,408px)}
+.backup [hidden] {display:none}
+.backup .pages {padding:14px 18px 18px}
+.save-body h3 {font-size:18px}
+.save-date,.save-note,.save-warning,.save-status {font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.save-date {color:#805131;margin:1px 0 10px;font-variant-numeric:tabular-nums}
+.save-list {width:100%;border-collapse:collapse;font-size:15px;color:#4d2b18}
+.save-list th {font-weight:normal;text-align:left}
+.save-list thead th {font-size:13px;letter-spacing:.06em;color:#88572d;padding:1px 3px 6px;font-weight:600}
+.save-list tr {border-bottom:1px dashed #c79e68}
+.save-list tbody th {padding:8px 2px}
+.save-list span {display:flex;align-items:center;gap:10px}
+.save-list .icon,.save-body button .icon {width:21px;height:21px;flex:none}
+.save-list td,.save-list th:not(:first-child) {text-align:right;padding-inline:6px}
+.save-list td {font-variant-numeric:tabular-nums;font-size:17px;font-weight:bold}
+.save-list td:last-child,.save-list thead th:last-child {color:#295342}
+.save-list td:nth-child(3) {background:#f3dda566}
+.save-buttons {display:grid;gap:12px;margin:15px 0}
+.save-buttons .paper-button {gap:7px;min-height:46px;font-size:16px;letter-spacing:.04em}
+.save-note {margin-top:10px;color:#785133}
+.save-warning {margin:14px 0;color:#873f22}
+.save-decide {display:flex;gap:12px;justify-content:flex-end;padding:1px 0 5px}
+.save-decide .paper-button {min-width:82px;min-height:44px}
+.save-undo {width:100%;display:flex;gap:9px;align-items:center;padding:12px 0;text-align:left;border-block:1px dashed #bd8e55;font-size:15px;font-weight:bold}
+.save-undo span {flex:1}
+.save-undo small {display:block;font-size:13px;color:#865635;font-weight:normal;margin-top:3px}
+.save-status {margin:0 0 12px;background:#dee6bb;color:#274f41;padding:9px 11px;border:1px solid #82925b;border-radius:5px}
+.save-status.issue {background:#fce0bb;color:#883825;border-color:#d09259}
+.save-status progress {width:100%;display:block;height:10px;margin-top:4px;accent-color:#39644b}
+.backup[aria-busy] .save-body {opacity:.63}
+@media(max-width:350px),(max-height:630px){
+ .backup .pages {padding:10px 12px 14px}
+ .save-list tbody th {padding-block:5px}
+ .save-buttons {margin:12px 0;gap:10px}
+ .save-note {font-size:13px}
+}
+
+.save-options {display:flex;align-items:center;gap:10px;min-width:0;border:1px solid #c69d63;border-radius:6px;padding:0 10px 2px;margin:14px 0 0;background:#ffe7af80}
+.save-options legend {padding:0 5px;color:#784423;font-size:14px;font-weight:bold}
+.save-options .switch {flex:1;justify-content:center;gap:8px;border:none;font-size:15px;min-height:44px}
+.save-options input {flex:none;margin:0}
+@media(max-width:350px){.save-options{gap:4px;padding-inline:4px}.save-options .switch{font-size:14px;gap:5px}}
+.save-list .save-owner {max-width:9em;overflow-wrap:anywhere}

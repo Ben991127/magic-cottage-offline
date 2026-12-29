@@ -1,0 +1,149 @@
+/* Desktop workbench. Only the table and the open notebook scroll. */
+.computer .journal.tricks{--paper:#fff8e6;--ink:#432819;--line:#e1c797;--pine:#295345;background:#fff3d6;color:var(--ink)}
+.computer .tricks .panel-head .plain,.computer .notes .panel-head .plain{display:none}
+.computer .tricks #count{font-size:14px;color:#7b5031;border-left:1px solid #be8758;padding-left:14px;margin-left:4px}
+.computer .tricks .pages{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.computer .tricks .bulk-mode{padding:5px 12px;font-size:14px}
+.computer .tricks .bulk-mode:hover{color:#2d5d49;text-decoration:underline}
+.computer .tricks .desk-actions{gap:12px}
+.computer .tricks .desk-actions button{min-height:38px;padding:6px 14px;font-size:14px;gap:7px}
+.computer .tricks .desk-actions .icon{width:18px;height:18px}
+.pc-toolbar{display:flex;align-items:center;gap:12px;flex:none;padding:15px var(--gutter);background:#fff0ce;border-bottom:1px solid #be945a}
+.pc-toolbar .filters{display:contents}
+.pc-toolbar .search{flex:1 1 200px;max-width:620px}
+.pc-toolbar .search .icon{width:17px;height:17px;top:11px;left:13px}
+.pc-toolbar kbd{position:absolute;right:10px;top:9px;font:12px/20px system-ui;color:#966e4d;background:#faebce;border-radius:4px;padding:0 6px;pointer-events:none}
+.pc-toolbar .filled kbd,.pc-toolbar .search:focus-within kbd{display:none}
+.pc-toolbar .search input{padding-left:38px;background:#fffcf3;height:39px;border-color:#caa269}
+.pc-toolbar .class-filters{display:flex;gap:10px;margin:0;min-width:0}
+.pc-toolbar .class-filters button,.computer .tricks .filters #desk-sort{max-width:clamp(110px,10vw,164px);min-height:0;height:39px;line-height:23px;border:1px solid #c09960;box-shadow:0 1px #dfc08c;background:#fff8e4;font-weight:500;color:#623b22;border-radius:6px;flex:none}
+.pc-toolbar .class-filters button{padding:0 25px 0 12px;position:relative}
+.pc-toolbar .class-filters button:after{position:absolute;right:10px;top:16px;content:""}
+.pc-toolbar .class-filters button.applied{background:#e0efce;color:#24523c;border-color:#719370}
+.computer .tricks .filters #desk-sort{order:2}
+.pc-toolbar button:hover,.computer .tricks .filters #desk-sort:hover{filter:brightness(.96)}
+.pc-split,.pc-reset{order:3;font-size:14px;color:#315e4b;font-weight:600;min-height:38px;flex:none}
+.pc-split{display:flex;align-items:center;gap:7px;margin-left:auto;padding:0 0 0 12px}
+.pc-split:hover,.pc-reset:hover{text-decoration:underline}
+.pc-work{display:flex;min-height:0;flex:1}
+.pc-list{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--paper);container-type:inline-size;container-name:ledger}
+.pc-preview{width:clamp(290px,26vw,510px);min-width:0;display:flex;flex-direction:column;background:#fff1ce;border-left:1px solid #b8854f;box-shadow:inset 6px 0 8px -8px #5c270b8c}
+:is(.pc-wide,.pc-empty,.choosing) .pc-preview{display:none}
+.choosing .pc-split{visibility:hidden}
+.computer .tricks.choosing .bulk-bar{display:flex;justify-content:space-between;gap:14px;padding:10px 20px}
+.computer .tricks.choosing .bulk-actions{gap:12px}
+.computer .tricks.choosing .bulk-status{gap:24px}
+.computer .tricks.choosing .bulk-actions button{flex:auto;min-height:36px;padding:5px 16px}
+.pc-columns,.pc-list .record{display:grid;align-items:center;grid-template-columns:42px minmax(0,1.1fr) minmax(0,1.25fr) 96px;column-gap:12px;padding:0 14px 0 8px}
+.pc-columns{height:40px;flex:none;background:#f5dfb2;border-bottom:1px solid #cdac78;color:#714324;font-size:13px;font-weight:700}
+.pc-columns button{text-align:left;min-width:0;font:inherit;letter-spacing:.02em;align-self:stretch}
+.pc-columns button span{margin-left:5px;font:normal 14px/1 system-ui;color:#956c42}
+.pc-columns button.sorted,.pc-columns button.sorted span,.pc-columns button:hover{color:var(--pine);font-weight:bold}
+.pc-list #results{flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cba16a transparent;outline:none}
+.pc-list .record{position:relative;min-height:0;height:41px;line-height:1.4;margin:0;border:0;border-bottom:1px solid #ecdbb8;border-radius:0;box-shadow:none;background:transparent;filter:none;font-size:14px;color:#644937;cursor:pointer}
+.pc-list .record:nth-child(even){background:#fae9c840}
+.pc-list .record:hover{background:#ffecbb}
+.pc-list .record:focus-visible{outline:2px solid #478064;outline-offset:-2px}
+.tricks:not(.choosing) .pc-list .record[aria-current=true]{background:#dbe6cb;box-shadow:inset 4px 0 var(--pine);color:#224d3d}
+.pc-list .record span{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pc-list .record .pc-name{font-size:14.5px;color:#482b1b;font-weight:600}
+.pc-list .record[aria-current=true] .pc-name{color:#244b39}
+.pc-list .pc-index{text-align:center;color:#996f47;font-size:12px;font-variant-numeric:tabular-nums}
+.pc-list .record .pc-date{font-size:13px;font-variant-numeric:tabular-nums}
+.pc-list .record i{font-style:normal;color:#b99b76}
+.pc-list :is(.pc-author,.pc-source,.pc-category,.pc-performance){display:none}
+.pc-list .record .pc-category{font-size:13px;color:#325d4b}
+.computer .tricks.choosing :is(.pc-columns,.record){padding-right:46px}
+.computer .tricks.choosing .record[aria-pressed=true]{background:#dceaca;box-shadow:inset 3px 0 #476a49}
+@container ledger (min-width:550px){
+ .pc-list .pc-author{display:block}
+ .pc-columns,.pc-list .record{grid-template-columns:40px 1.2fr .86fr 1.45fr 92px}
+}
+@container ledger (min-width:750px){
+ .pc-list .pc-source{display:block}
+ .pc-columns,.pc-list .record{grid-template-columns:44px 1.22fr .86fr 1.65fr 1fr 96px}
+}
+@container ledger (min-width:972px){
+ .pc-list .pc-category{display:block}
+ .pc-columns,.pc-list .record{grid-template-columns:48px 1.28fr .9fr 1.8fr 1fr .91fr 100px;column-gap:16px}
+}
+@container ledger (min-width:1160px){
+ .pc-list .pc-performance{display:block}
+ .pc-columns,.pc-list .record{grid-template-columns:48px 1.32fr .92fr 1.88fr 1.06fr .93fr .93fr 102px}
+}
+.pc-foot,.pc-pager{display:flex;align-items:center;gap:5px}
+.pc-foot{padding:7px 14px;min-height:44px;justify-content:space-between;flex:none;background:#f7e7c3;color:#79502e;font-size:13px;border-top:1px solid #d7b783}
+.pc-multi{display:flex;align-items:center;gap:6px;margin-right:auto;margin-left:10px;color:#315a47;min-height:26px;font-weight:600;white-space:nowrap}
+.pc-multi:before{content:"";display:block;width:11px;height:11px;background:#fff7df;border:1px solid #a57544;border-radius:3px}
+.pc-multi[aria-pressed=true]:before{background:#34604d;box-shadow:inset 0 0 0 2px #fff7df}
+.pc-list .pc-multiline .record{height:auto;min-height:48px;padding-block:8px;align-items:start}
+.pc-list .pc-multiline .record span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
+@container ledger (width < 1160px){.pc-list .pc-multiline .record .pc-performance{display:none}}
+@container ledger (width < 972px){.pc-list .pc-multiline .record .pc-category{display:none}}
+@container ledger (width < 750px){.pc-list .pc-multiline .record .pc-source{display:none}}
+@container ledger (width < 550px){.pc-list .pc-multiline .record .pc-author{display:none}}
+.pc-pager button{font:20px/25px Georgia,serif;min-width:28px;border:1px solid #cba670;border-radius:4px;color:#664022;background:#fff5d9}
+.pc-pager button:disabled,.pc-preview button:disabled{opacity:.42;cursor:default}
+.pc-pager button:not(:disabled):hover,.pc-preview-top button:not(:disabled):hover{background:#fbd793}
+#pc-page{height:27px;width:43px;appearance:textfield;padding:2px;text-align:center;font-size:13px}
+#pc-page::-webkit-inner-spin-button{appearance:none}
+.pc-list .empty{display:grid;align-content:center;justify-items:center;height:100%;padding:20px}
+.pc-list .empty p{font-size:21px}
+.pc-list .empty small{margin:6px 0 16px}
+.pc-list .empty>div{display:flex;gap:12px}
+.pc-preview-top{display:flex;align-items:center;gap:6px;border-bottom:1px dashed #d4af70;margin:0 20px;padding:10px 0;color:#734525}
+.pc-preview-top strong{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:15px}
+.pc-preview-top button{width:28px;height:28px;border-radius:4px;color:#74532e;display:grid;place-items:center}
+.pc-preview-top button .icon{width:18px;height:18px}
+.pc-preview-top button[data-step="-1"]{transform:rotate(180deg)}
+.pc-sheet{flex:1;overflow-y:auto;overflow-wrap:anywhere;scrollbar-color:#c89454 transparent;scrollbar-width:thin;padding:17px 22px 26px}
+.pc-sheet.detail h3{font-size:clamp(20px,1.55vw,26px);line-height:1.32;margin:0 0 12px;padding:0;border:0}
+.pc-labels{display:flex;flex-wrap:wrap;gap:5px}
+.pc-labels span{font-size:12.5px;background:#f6daa1;border:1px solid #d9ae63;color:#79431f;padding:2px 8px;border-radius:4px}
+.pc-labels span:first-child{background:#e2e9c8;border-color:#a7bc87;color:#31563e}
+.pc-sheet dl{display:grid;grid-template-columns:34px minmax(0,1fr);gap:5px 9px;font-size:14px;line-height:1.6;margin:17px 0;padding-bottom:14px;border-bottom:1px dashed #d4af70}
+.pc-sheet dt{color:#936037}
+.pc-sheet dd{margin:0}
+.pc-sheet dl:empty{display:none}
+.pc-sheet.detail h4{display:flex;align-items:center;gap:7px;margin:18px 0 6px;color:#72401f;font-size:15px}
+.pc-sheet.detail h4:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:#c57d36}
+.pc-sheet.detail p{font-size:15px;line-height:1.8}
+.pc-preview .actions{padding:10px 20px 14px;border-top:1px solid #dfbf83;justify-content:space-between}
+.pc-preview .actions button{font-size:14px;min-height:35px}
+.pc-preview .paper-button{min-width:90px}
+@media(max-width:1200px){.pc-toolbar kbd{display:none}.pc-toolbar{gap:8px}.pc-toolbar .class-filters{gap:7px}.pc-split{padding-left:4px}.pc-foot{padding-inline:10px}}
+@media(max-height:750px){.pc-toolbar{padding-block:10px}.pc-list .record{height:38px}.pc-columns{height:35px}}
+
+/* The left page contains the routine. The right page holds attribution and tags. */
+.computer .journal.trick{width:min(1040px,94vw)}
+.computer .trick .pages{padding:0 24px}
+.computer .trick #editor{grid-template-columns:1.35fr 1fr;grid-template-areas:"name author" "effect category" "effect performance" "method source" "method recorded" "review link" "actions actions";column-gap:24px;row-gap:12px;padding-top:18px}
+.computer .trick #editor>.help{display:none}
+.computer .trick #editor>label{min-width:0;display:flex;flex-direction:column}
+.computer .trick #editor textarea{flex:1;min-height:76px;font-size:15px}
+.computer .trick #editor label:has([name=name]){grid-area:name}
+.computer .trick #editor label:has([name=effect]){grid-area:effect}
+.computer .trick #editor label:has([name=method]){grid-area:method}
+.computer .trick #editor label:has([name=author]){grid-area:author}
+.computer .trick #editor label:has([name=source]){grid-area:source}
+.computer .trick #editor label:has([name=recorded]){grid-area:recorded}
+.computer .trick #editor label:has([name=review]){grid-area:review}
+.computer .trick #editor label:has([name=link]){grid-area:link}
+.computer .trick #editor .cat-field{grid-area:category}
+.computer .trick #editor .performance-field{grid-area:performance}
+.computer .trick .actions{grid-area:actions;position:sticky;bottom:0;background:#ffefc9;border-top:1px solid #d7ad72;padding:13px 0 17px;z-index:2}
+.computer .trick .actions:before{content:"名称和效果至少填写一项";color:#83552f;margin-right:auto;font-size:14px}
+.computer .trick .actions button{min-width:92px}
+.computer .journal.batch{width:min(850px,88vw)}
+.computer .mapping{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.computer .journal.detail,.computer .journal.help,.computer .journal.note{width:min(760px,88vw)}
+.computer .journal.blackboard{width:min(630px,84vw)}
+.computer .journal.notes .pages{display:grid;grid-template-columns:clamp(270px,24vw,400px) 1fr;grid-template-rows:auto auto 1fr;gap:0 var(--gutter);padding:var(--gutter);flex:1;min-height:0;background:#ffefc9}
+.computer .notes #jot{grid-area:1/1/4/2;display:flex;flex-direction:column;align-items:stretch;margin:0;padding:0 22px 0 0;border-bottom:none;border-right:1px dashed #c89c5f}
+.computer .notes #jot textarea{height:min(39vh,420px);min-height:120px;max-height:calc(100% - 62px)}
+.computer .notes #results{overflow:auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));column-gap:16px;align-items:start;align-content:start;padding:0 8px 1px 0}
+.computer .notes #results>.empty{grid-column:1/-1}
+.computer .notes .slip{display:block;margin:0 0 16px;box-shadow:0 3px #d49b58;overflow-wrap:anywhere}
+.computer .notes .slip:nth-child(3n+2){background:#fdf7d8}
+.computer .notes .slip:nth-child(3n){background:#ecedca}
+.computer .notes .slip p{font-size:15px;line-height:1.8}

@@ -1,0 +1,84 @@
+.indoor header {justify-content:center;padding:3vh 0 0}
+.indoor .location h1 {font-size:clamp(16px,min(5.6vw,2.8vh),32px);outline:none}
+/* The guide floats independently of the doors, desk and shelf touch areas. */
+.jia-stop {
+  --size:clamp(46px,min(20vw,9.1vh),96px);
+  --near:5%; --far:calc(95% - var(--size));
+  z-index:4;position:absolute;left:var(--far);top:8%;
+  width:var(--size);transition:left 1.06s cubic-bezier(.4,.03,.26,1),top 1.06s ease;
+}
+.jia-stop.home-left {left:var(--near);top:12.4%}
+.attic .jia-stop {top:46.5%}
+.jia-stop.away {left:var(--near)}
+.jia-stop.away.home-left {left:var(--far)}
+.tavern .jia-stop {--size:clamp(43px,min(18.8vw,8.0vh),86px);top:7.6%}
+.attic .location h1 {text-shadow:0 2px #b56334,0 4px #351709}
+.jia-button {position:relative;width:100%;display:block;border-radius:50%}
+.jia-button:before {content:"";position:absolute;inset:0 -10% -6%;background:radial-gradient(ellipse,#ffe1a487,transparent 69%);pointer-events:none}
+.jia-portrait {width:100%;display:block;filter:drop-shadow(0 3px 1px #581e134d);overflow:visible;pointer-events:none}
+.jia-portrait .jia-eyes,.jia-portrait .jia-spark {display:none}
+:is(.awake,.away,.flying,.welcome) .jia-portrait :is(.jia-eyes,.jia-spark) {display:block}
+:is(.awake,.away,.flying,.welcome) .jia-portrait .jia-sleep {display:none}
+.jia-portrait .sprite {transform-origin:50% 65%}
+.jia-portrait .jia-hat {transform-origin:50% 36%}
+.jia-portrait .jia-spark {animation:twinkle 1.3s steps(5) infinite alternate}
+.jia-portrait .jia-sleep:last-of-type {animation:dream 2.4s infinite ease-in-out}
+.jia-button .jia-portrait {animation:float-guide 3.2s ease-in-out infinite}
+.awake .sprite {animation:awake .46s ease-out}
+.awake .jia-hat,.welcome .jia-hat{animation:hat-tip .58s .12s ease-out}
+.flying .jia-button{animation:guide-trip 1.07s ease-in-out}
+.home-left.flying .jia-button,.flying:not(.away) .jia-button{--tilt:12deg}
+.home-left.flying:not(.away) .jia-button{--tilt:-12deg}
+@keyframes float-guide{0%,100%{transform:translateY(1.5%)}50%{transform:translateY(-5%)}}
+@keyframes dream{0%,100%{opacity:.6;transform:translate(-1px,1px)}50%{opacity:1;transform:translate(0,-1px)}}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+@keyframes awake{0%{transform:scale(1.08,.89)}48%{transform:translateY(-6px) scale(.95,1.08)}75%{transform:translateY(2px)}}
+@keyframes hat-tip{46%{transform:translateY(-4px) rotate(11deg)}}
+@keyframes guide-trip{
+  0%,100%{transform:none}
+  20%{transform:translateY(17%) rotate(var(--tilt,-12deg))}
+  47%{transform:translateY(60%) rotate(var(--tilt,-12deg))}
+  78%{transform:translateY(4%) rotate(1deg)}
+  90%{transform:translateY(-9%) rotate(-4deg)}
+}
+.jia-bubbles:not([hidden]) {
+  position:absolute;display:flex;flex-direction:column;gap:9px;right:calc(100% + 10px);
+  top:max(50%,36px);transform:translateY(-50%);white-space:nowrap;
+}
+.home-left .jia-bubbles {left:calc(100% + 10px);right:auto}
+.jia-bubbles button {
+  position:relative;display:flex;gap:4px;align-items:center;justify-content:center;min-height:34px;
+  color:#4f2a22;font-size:clamp(13px,3.55vw,15px);line-height:1.25;font-weight:bold;
+  border:2px solid #552816;padding:4px 9px 6px;border-radius:13px;background:#fff4cd;
+  box-shadow:inset 0 2px #fffce3,inset 0 -3px #f7c689,0 2px #5424188c;
+  transform-origin:right center;animation:pop-bubble .25s .09s backwards cubic-bezier(.2,.4,.27,1.55);
+}
+.home-left .jia-bubbles button{transform-origin:left center}
+.jia-bubbles button+button {animation-delay:.16s}
+/* Keep the tap area taller than the visible speech bubble. */
+.jia-bubbles button:before{content:'';position:absolute;inset:-6px -4px}
+.jia-bubbles button:after{
+  content:'';position:absolute;top:52%;right:-6px;width:7px;height:7px;transform:rotate(45deg);
+  background:#fff4cd;border:solid #552816;border-width:2px 2px 0 0;
+}
+.jia-bubbles button+button:after{top:21%}
+.home-left .jia-bubbles button:after{right:auto;left:-6px;transform:rotate(-135deg)}
+.jia-bubbles .icon {width:15px;height:15px;color:#79513c}
+.jia-bubbles button:active{translate:0 2px}
+@keyframes pop-bubble{from{opacity:0;transform:translateY(6px) scale(.6)}}
+.jia-greeting {display:flex;align-items:center;justify-content:center;gap:9px}
+.jia-greeting .jia-portrait {width:23%;flex:none;max-width:76px}
+.jia-greeting h2 {text-align:left;font-size:clamp(18px,5vw,22px);letter-spacing:.02em}
+.jia-greeting p {font-size:15px;line-height:1.7;text-align:left;color:#81421f}
+.welcome .jia-note {color:#60371c;font-size:14px;text-align:left;line-height:1.67;margin:12px 0 0}
+.welcome .jia-note b {color:#315949}
+.journal.sounds {width:min(100%,398px)}
+.settings .help-link>span {display:flex;align-items:center;gap:12px;font-weight:600}
+.settings .help-link .icon {width:20px;height:20px}
+.sounds .help{margin-top:14px;line-height:1.65}
+@media(max-height:660px),(max-width:350px){
+ .jia-greeting h2{font-size:18px}
+ .jia-greeting p,.welcome .jia-note,.tour p {font-size:13px}
+ .welcome .intro{margin:8px auto;font-size:14px}
+ .jia-bubbles button{padding-inline:8px}
+}
