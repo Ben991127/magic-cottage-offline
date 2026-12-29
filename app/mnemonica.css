@@ -1,0 +1,169 @@
+/* A brass-edged tabletop machine. Keep all controls inside its own dialog. */
+#mnemonica {
+  --mn-ink:#492615;
+  --mn-green:#16463d;
+  --mn-line:#8e5123;
+  position:fixed; inset:0; margin:auto; z-index:10020;
+  width:min(478px,calc(100vw - 26px)); min-width:0; max-width:none;
+  max-height:calc(100vh - 34px); max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding:0; border:4px solid #572818; border-radius:13px;
+  color:var(--mn-ink); background:#fff0c9;
+  box-shadow:0 0 0 2px #efb05a,0 0 0 5px #38190f,0 18px 48px #1c0a0977;
+  overflow:hidden; font:15px/1.45 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+#mnemonica[open]{display:flex;flex-direction:column}
+#mnemonica::backdrop{background:#190d09b8}
+#mnemonica *{box-sizing:border-box}
+#mnemonica button {
+  position:relative; min-height:43px; padding:5px 7px; font:inherit; font-weight:700;
+  line-height:1.35; border:2px solid var(--mn-line); border-radius:7px;
+  background:#ffde95; color:var(--mn-ink);
+  box-shadow:inset 0 2px #fff5bc,inset 0 -3px #efb459,0 2px #763c20;
+  touch-action:manipulation; cursor:pointer;
+}
+#mnemonica button:enabled:active{transform:translateY(1px);box-shadow:inset 0 2px #a76732}
+#mnemonica button:disabled{cursor:default;opacity:.6;box-shadow:none}
+#mnemonica button:focus-visible,#mnemonica select:focus-visible{outline:3px solid #008075;outline-offset:1px}
+#mnemonica .mn-head{
+  display:grid; grid-template-columns:62px 1fr 62px; align-items:center; flex:none;
+  background:#eaa657; padding:5px 8px; border-bottom:2px solid #743617;
+  box-shadow:inset 0 3px #ffdf90,inset 0 -3px #bc5f2a;
+}
+#mnemonica h2{display:block;text-align:center;font-size:clamp(16px,4.8vw,20px);letter-spacing:.02em}
+#mnemonica :is(h2,h3,p){margin:0}
+#mnemonica .mn-head button{font-size:14px;padding:4px;min-height:36px}
+#mnemonica .mn-head .mn-close{justify-self:end;width:36px;font:700 24px/1 Arial,sans-serif}
+#mnemonica .mn-body {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:13px; min-height:0;
+  padding:16px; overflow-y:auto; overscroll-behavior:contain; outline:none;
+  scrollbar-color:#bb7537 transparent;scrollbar-width:thin;
+}
+#mnemonica .mn-body>[role=alert]{color:#8d251b;font-weight:bold}
+#mnemonica :is(.mn-display,.mn-felt){
+  background:var(--mn-green); color:#fff5d1;
+  border:3px solid #68371d; border-radius:9px; padding:14px;
+  box-shadow:inset 0 0 0 2px #d1a456,inset 0 0 0 5px #12372d;
+}
+#mnemonica .mn-display {
+  display:flex; align-items:center;justify-content:space-between;gap:5px;font-size:13px;
+}
+#mnemonica .mn-display>div:first-child{flex:1}
+#mnemonica .mn-display small {color:#ffdc8d;font:700 12px/1.25 "Courier New",monospace;letter-spacing:.06em}
+#mnemonica .mn-display strong{display:block;font-size:24px;line-height:1.45}
+#mnemonica .mn-display strong small{font-size:15px}
+#mnemonica .mn-meter{margin:2px 0 5px;height:7px;background:#0b2e26;border-radius:1px;overflow:hidden}
+#mnemonica .mn-meter i{display:block;height:100%;background:#ffcc69}
+#mnemonica .mn-stack{width:64px;text-align:center;transform:rotate(8deg);pointer-events:none}
+#mnemonica .mn-stack .mn-card{width:47px;box-shadow:-3px 2px #842f21,-6px 5px #ffdf99,-7px 7px #05271d}
+#mnemonica .mn-stack .mn-card b{font-size:13px}
+#mnemonica .mn-stack .mn-card strong{font-size:22px;line-height:1}
+#mnemonica :is(.mn-row,.mn-count,.mn-range,.mn-presets,.mn-legend){
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+#mnemonica .mn-row small{font-size:13px}
+#mnemonica .mn-range select {
+  height:38px;width:65px;display:inline-block;font-size:16px;padding:2px 5px;
+  color:var(--mn-ink);border:2px solid #a96c36;background:#fff9df;border-radius:6px;
+}
+#mnemonica .mn-chip {flex:1;white-space:nowrap;min-height:36px;line-height:1.1;padding:3px 5px;font-size:14px}
+#mnemonica .mn-count button{min-width:56px}
+#mnemonica .mn-row>.mn-chip{flex:none;padding-inline:12px}
+#mnemonica .mn-chip[aria-pressed=true] {
+  border-color:#5d2619; background:#8c3825;color:#fff5c7;
+  box-shadow:inset 0 2px #612317,0 2px #f6c880;
+}
+#mnemonica .mn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#mnemonica .mn-mode{background:#fff9e6;box-shadow:inset 0 -3px #f3d5a1,0 2px #783a1c;padding:8px 4px}
+#mnemonica .mn-mode small{display:block;font-size:12px;color:#80502d;font-weight:normal;margin-top:2px}
+#mnemonica .mn-go{
+  color:#fff6cf; background:#913924; border-color:#562a16;
+  box-shadow:inset 0 2px #d37541,inset 0 -3px #6a261a,0 2px #572113;
+}
+#mnemonica .mn-line{
+  display:flex;align-items:center;gap:10px;background:#fffaf0;
+  border:2px solid #ae7137;border-radius:8px;padding:8px 10px;font-size:15px;
+}
+#mnemonica .mn-line b{color:#8e3624;display:block;margin-bottom:2px}
+#mnemonica .mn-face{display:inline-block;flex:none;width:56px;height:74px}
+#mnemonica .mn-display .mn-face{width:65px;height:88px}
+#mnemonica .mn-felt{display:grid;justify-items:center;gap:14px;padding-block:22px}
+#mnemonica .mn-felt h3{font-size:18px;color:inherit}
+#mnemonica .mn-felt p{font-size:17px;font-weight:bold}
+#mnemonica .mn-number{
+  display:grid;place-items:center;min-height:132px;font-size:36px;color:#ffdd8e;
+  font-variant-numeric:tabular-nums;
+}
+#mnemonica .mn-flip{
+  background:none;border:0;box-shadow:none;padding:0;display:grid;
+}
+#mnemonica .mn-card {
+  width:96px;aspect-ratio:5/7;display:grid;align-items:center;grid-template-rows:auto 1fr auto;
+  padding:5px; border-radius:6px; background:#fffcf2;
+  box-shadow:0 3px #c2ae86,0 5px #082e21;
+  font:700 20px/1 Georgia,"Times New Roman",serif;
+}
+#mnemonica .mn-card b{justify-self:start}
+#mnemonica .mn-card b:last-child{transform:rotate(180deg);justify-self:end}
+#mnemonica .mn-card strong{font:700 56px/1 Georgia,"Times New Roman",serif;text-align:center}
+#mnemonica .mn-cover {
+  display:grid;grid-template-rows:auto;place-items:center;
+  background:repeating-linear-gradient(45deg,#8a392a 0 4px,#a34733 4px 8px);
+  border:5px solid #fff4cd; outline:1px solid #ffdf9e;outline-offset:-10px;color:#ffdfa0;font-size:38px;
+}
+#mnemonica .mn-mark{font:700 1.1em/1 Georgia,"Times New Roman",serif}
+#mnemonica .mn-red{color:#ae261e}
+#mnemonica .mn-black{color:#262020}
+#mnemonica .mn-options button{
+  min-height:58px;padding-inline:18px 8px;font-size:21px;
+  background:#fff9e4;box-shadow:inset 0 -3px #efcb89,0 2px #723b21;
+}
+#mnemonica .mn-options small{position:absolute;top:5px;left:6px;color:#8a6745;font-size:12px}
+#mnemonica .mn-options button:disabled{opacity:.75}
+#mnemonica .mn-options .mn-right:disabled{opacity:1;background:#c5e6ac;border-color:#286149;box-shadow:0 2px #1d513a}
+#mnemonica .mn-options .mn-bad:disabled{opacity:1;background:#fbd1ba;border-color:#b44428;box-shadow:0 2px #842c1c}
+#mnemonica .mn-feedback{
+  display:flex;justify-content:center;align-items:center;gap:10px;
+  min-height:47px;color:#725031;font-size:14px;
+}
+#mnemonica .mn-feedback b{flex:1;color:#53260f;font-size:15px}
+#mnemonica .mn-feedback button{min-width:86px}
+#mnemonica .mn-misses{display:flex;flex-wrap:wrap;gap:5px 12px}
+#mnemonica .mn-legend{font-size:13px;flex-wrap:wrap}
+#mnemonica .mn-legend span{border-radius:3px;padding:3px 5px;border:1px solid #7e5132}
+#mnemonica .mn-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#mnemonica .mn-map button{display:grid;align-content:center;gap:4px;padding:5px 0;box-shadow:none;font-size:16px}
+#mnemonica .mn-map small{font-size:11px;color:#643917}
+#mnemonica .mn-known{background:#b6dfb3}
+#mnemonica .mn-miss{background:#fac0a3}
+#mnemonica .mn-hit{background:#ffe297}
+#mnemonica .mn-new{background:#fffbef}
+#mnemonica .mn-hint{font-size:13px;text-align:center;color:#744321}
+@media(hover:hover){
+  #mnemonica button:enabled:hover{filter:brightness(1.05);border-color:#492111}
+}
+@media(max-width:385px),(max-height:740px){
+  #mnemonica .mn-body{padding:11px;gap:10px}
+  #mnemonica .mn-display{padding:10px;font-size:12px}
+  #mnemonica .mn-display small{font-size:11px;letter-spacing:0}
+  #mnemonica .mn-face{width:43px;height:58px}
+  #mnemonica .mn-mode{padding-block:6px}
+  #mnemonica .mn-count button{min-width:48px}
+  #mnemonica .mn-chip{font-size:13px;padding-inline:3px}
+  #mnemonica .mn-presets{gap:4px}
+  #mnemonica .mn-map{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  #mnemonica .mn-map button{font-size:14px}
+  #mnemonica .mn-felt{padding-block:14px;gap:8px}
+  #mnemonica .mn-felt .mn-card{width:76px;font-size:17px}
+  #mnemonica .mn-card strong{font-size:42px}
+  #mnemonica .mn-number{min-height:108px}
+  #mnemonica .mn-options button{min-height:50px;font-size:18px}
+  #mnemonica .mn-feedback{gap:4px}
+  #mnemonica .mn-feedback b{font-size:13px}
+}
+@media(max-height:600px){
+  #mnemonica .mn-line{padding-block:5px;font-size:14px}
+  #mnemonica .mn-face{height:48px}
+  #mnemonica .mn-felt{padding-block:10px}
+  #mnemonica .mn-felt .mn-card{width:70px}
+  #mnemonica .mn-number{min-height:98px}
+}

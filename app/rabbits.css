@@ -1,0 +1,60 @@
+/* The little rabbits share the narrow floor between the stairs and René.
+   Give their paws a larger hit area than the sprites. */
+.rb-layer{position:absolute;inset:0;pointer-events:none}
+.rb-layer button{position:absolute;z-index:3;touch-action:none;pointer-events:auto}
+.rb-layer button>*{pointer-events:none}
+.rb-layer svg{display:block;overflow:visible}
+.rb-layer [data-rabbit=scarf],.rb-layer [data-rabbit=friend]{
+  width:13.6%;height:8.35%;top:31.2%;left:61.5%;border-radius:40%;
+  display:grid;place-items:center
+}
+.rb-layer [data-rabbit=friend]{left:77%}
+.rb-layer button>.rb-scarf,.rb-layer button>.rb-friend{
+  width:72%;aspect-ratio:32/38;filter:drop-shadow(0 2px #722c156b);transform-origin:50% 93%
+}
+.rb-friend{transform:scaleX(-1)}
+.rb-layer button:where([data-rabbit=scarf],[data-rabbit=friend]):before{
+  content:'';position:absolute;top:78%;width:71%;height:10%;background:#71260877;
+  clip-path:polygon(10% 0,88% 0,100% 50%,86% 100%,10% 100%,0 50%)
+}
+.rb-layer button:focus-visible,.rb-layer button:active{
+  outline:2px dashed #ffe4a9;filter:brightness(1.06);outline-offset:-2px
+}
+.rb-line{
+  position:absolute;z-index:5;right:25%;bottom:68.25%;white-space:nowrap;
+  padding:.28em .6em .4em;color:#532617;font-weight:bold;line-height:1.28;
+  font-size:clamp(11px,min(3.55vw,1.82vh),17px);border:2px solid #562315;
+  background:#fff1cc;border-radius:8px;box-shadow:0 2px #924122
+}
+.rb-line[hidden],.rb-line:empty{display:none}
+.rb-line:after{position:absolute;content:'';bottom:-6px;right:18%;width:7px;height:7px;
+  border:solid #562315;border-width:0 2px 2px 0;transform:rotate(45deg);background:#fff1cc}
+.rb-layer[data-speaking=friend] .rb-line{right:10%}
+.rb-layer[data-speaking=friend] .rb-line:after{right:17%}
+
+/* The original chest and hat are part of study.png. The upturned hat
+   covers its painted silhouette, with the rabbit between the two rims. */
+.rb-layer [data-rabbit=hat]{left:3.9%;top:81.35%;width:19.9%;height:8.25%;border-radius:30%}
+.rb-layer [data-rabbit=hat].rb-full{top:77%;height:12.6%}
+.rb-brim,.rb-crown{position:absolute;inset:auto 0 0;width:100%;height:65.5%}
+.rb-opening{position:absolute;bottom:50%;left:25%;height:50%;width:50%;overflow:hidden}
+.rb-opening .rb-scarf{position:absolute;bottom:-4%;width:100%;aspect-ratio:32/38}
+html:not(.computer) .study:has(.rb-full) ~ #toast{
+  left:63%;max-width:67%;padding:8px 12px;font-size:13px;bottom:8%
+}
+@media(hover:hover){
+  .rb-layer button:hover{filter:brightness(1.15) drop-shadow(0 1px 3px #ffcf70)}
+  .rb-layer [data-rabbit=hat]:empty:hover{background:radial-gradient(ellipse,#ffed9466,transparent 68%)}
+}
+
+.rb-hole{position:absolute;top:33%;left:-10%;width:120%;height:22%;filter:drop-shadow(0 0 5px #ffd767)}
+@media(prefers-reduced-motion:no-preference){
+  [data-speaking=scarf] [data-rabbit=scarf] svg,[data-speaking=friend] [data-rabbit=friend] svg{animation:rb-bob .48s steps(6)}
+  .rb-arrive .rb-scarf{animation:rb-pop .44s .15s steps(11) both}
+  .rb-return .rb-scarf{animation:rb-pop .44s .09s steps(11) both reverse}
+  .rb-hole{animation:rb-open .66s steps(15) both}
+}
+@keyframes rb-bob{0%,56%,100%{translate:0}25%{translate:0 -9%}75%{translate:0 -4%}}
+@keyframes rb-pop{0%{transform:translateY(110%)}70%{transform:translateY(-7%)}100%{transform:none}}
+@keyframes rb-open{0%,100%{transform:scale(0)}25%,71%{transform:scale(1)}}
+

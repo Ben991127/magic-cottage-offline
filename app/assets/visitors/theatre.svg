@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="270" viewBox="0 0 480 270" preserveAspectRatio="none" shape-rendering="crispEdges">
+ <defs>
+  <linearGradient id="night" x2="0" y2="1">
+   <stop stop-color="#180f2a"/><stop offset=".47" stop-color="#3b2650"/><stop offset="1" stop-color="#170f2a"/>
+  </linearGradient>
+  <pattern id="folds" width="48" height="270" patternUnits="userSpaceOnUse">
+   <path fill="#170e2b" opacity=".44" d="M0 0h5L0 270zm11 0h6l-3 270H3zm20 0h6l6 270H30z"/>
+   <path fill="#6f4875" opacity=".18" d="M8 0h2L3 270H0zm14 0h4v270h-8zm17 0h3l6 270h-3z"/>
+  </pattern>
+  <radialGradient id="light">
+   <stop stop-color="#ffbd64" stop-opacity=".9"/><stop offset="1" stop-color="#c66325" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="beam" x2="0" y2="1">
+   <stop stop-color="#fff0af" stop-opacity=".2"/><stop offset="1" stop-color="#ff996e" stop-opacity=".02"/>
+  </linearGradient>
+  <path id="star" fill="#ffd478" d="M-1 -6h2v4h2v1h2v2H2v2H1v3h-2V3h-1V1h-3v-2h2v-1h2Z"/>
+  <g id="pendant">
+   <path fill="#d68a47" d="M0 -72h1v68H0zM-1 -10h3v3h-3z"/>
+   <path fill="#803819" stroke="#221027" stroke-width="2" d="M0 -8L3 -2 8 0 3 3 0 9 -3 3 -8 0 -3 -2Z"/>
+   <path fill="#ffbb44" d="M0 -8L3 -2 8 0 3 3 0 9 -3 3 -8 0 -3 -2Z"/>
+   <path fill="#ffef9e" d="M0 -7V0H-6l4 -2zM0 0h6L2 2 0 7Z"/>
+  </g>
+  <g id="wing">
+   <use xlink:href="#pendant" x="132" y="77"/><use xlink:href="#pendant" x="156" y="60"/>
+   <use xlink:href="#star" x="144" y="100"/><use xlink:href="#star" x="187" y="74"/>
+   <use xlink:href="#star" x="106" y="164"/><use xlink:href="#star" x="130" y="194"/>
+   <path fill="#ffd792" opacity=".7" d="M106 107h2v2h-2zm19 25h2v2h-2zm45 -46h2v2h-2zm-30 75h2v2h-2zm-24 61h2v2h-2zm41 -83h2v2h-2zM208 45h2v2h-2z"/>
+   <circle fill="url(#light)" opacity=".6" cx="61" cy="97" r="46"/>
+   <path fill="#1b0d1c" d="M0 0h173Q150 101 66 160Q91 194 92 270H0Z"/>
+   <path fill="#580e29" d="M0 0h166Q150 89 60 160Q84 196 86 270H0Z"/>
+   <path fill="#8c162b" d="M0 0h157Q131 105 48 154Q67 191 72 270H0Z"/>
+   <path fill="#b32c2e" d="M111 0h31Q111 116 36 152Q58 183 60 270H28Q40 187 28 151Q92 94 111 0M0 0h49Q40 120 11 148L0 248Z"/>
+   <path fill="#510e23" d="M71 0h24Q69 93 22 139Q59 80 71 0M24 0h15Q28 62 0 116V74Z"/>
+   <path fill="#701029" d="M124 6Q99 113 32 150Q90 99 124 6M11 155Q14 194 0 232V257Q26 211 11 155M40 162Q56 226 50 267H39Z"/>
+   <path fill="#e34a32" d="M118 0Q97 100 33 147Q88 93 112 0M48 11Q42 103 7 137Q31 94 48 11M28 175Q32 229 23 270H14Q26 229 28 175"/>
+   <path fill="none" stroke="#df7d31" stroke-width="3" d="M167 0Q143 101 57 157Q81 211 82 270"/>
+   <path fill="none" stroke="#ffdd78" d="M165 0Q141 100 55 157Q79 211 80 270"/>
+   <path fill="#923519" stroke="#30111a" stroke-width="3" d="M-3 144Q22 152 58 150l7 11Q24 168 -3 155Z"/>
+   <path fill="#ffb731" d="M0 145Q22 153 58 151l4 6Q24 163 0 152Z"/>
+   <path fill="#ffe291" d="M0 146Q27 154 58 152v2Q25 156 0 148Z"/>
+   <path stroke="#d28a2e" stroke-width="4" d="M50 155Q67 169 60 189"/>
+   <path stroke="#411020" stroke-width="2" fill="#d77923" d="M57 186h7v5l3 11H54l3 -11z"/>
+   <path fill="#ffe598" d="M58 187h3v3h-3zm0 6h2l-1 8h-2z"/>
+   <path fill="#580d22" stroke="#2c0b19" stroke-width="5" d="M-5 -8H192C166 21 114 53 64 53Q20 53 -5 29Z"/>
+   <path fill="#a5242a" d="M-5 -8H192Q31 76 -5 11ZM-5 18Q44 60 159 13Q45 76 -5 18"/>
+   <path stroke="#fdaf3d" stroke-width="3" fill="none" d="M-5 29Q62 91 192 -8"/>
+   <path stroke="#ffe186" fill="none" d="M-5 26Q62 88 192 -11"/>
+   <path fill="#84102a" stroke="#360d1c" stroke-width="4" d="M99 -4H242V9Q153 85 99 -4Z"/>
+   <path fill="#c93332" d="M107 0H235Q175 52 107 0"/>
+   <path fill="#620c24" d="M135 0Q186 29 234 1Q182 39 135 0"/>
+   <path fill="#e85437" d="M160 0H220Q188 22 160 0"/>
+   <path stroke="#eb8e2d" stroke-width="4" fill="none" d="M99 -4Q153 85 242 9"/>
+   <path stroke="#fff098" fill="none" d="M99 -6Q153 83 242 7"/>
+  </g>
+ </defs>
+ <path fill="url(#night)" d="M0 0H480V270H0Z"/>
+ <path fill="url(#folds)" d="M0 0H480V270H0Z"/>
+ <path fill="url(#beam)" d="M210 0h60l121 270H89Z"/>
+ <circle cx="240" cy="132" r="137" fill="url(#light)" opacity=".48"/>
+ <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(480) scale(-1 1)"/>
+ <path fill="#6e2516" stroke="#2c0d1c" stroke-width="3" d="M220 -3h40v22h-4v6h-6v4h-6v4h-8v-4h-6v-4h-6v-6h-4Z"/>
+ <path fill="#ed9025" d="M220 -3h40v22h-4v6h-6v4h-6v4h-8v-4h-6v-4h-6v-6h-4Z"/>
+ <path fill="#3c2245" d="M224 0h32v17h-4v5h-6v3h-4v3h-4v-3h-4v-3h-6v-5h-4Z"/>
+ <use xlink:href="#star" transform="translate(240 12) scale(2)"/>
+</svg>

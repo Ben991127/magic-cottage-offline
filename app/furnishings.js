@@ -1,21 +1,7 @@
 // Coordinates use the same view boxes as the house and tavern artwork.
 // Keep the outer frame fixed, and hinge only the wood inside the curved reveal.
 const furnishings=(()=>{
-  const door=`<svg class="doorway" viewBox="0 0 863 1823" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <clipPath id="inner-door"><path d="M339 1464V1279C339 1223 379 1182 432 1182S525 1223 525 1279V1464Z"/></clipPath>
-      <linearGradient id="hall" x2="0" y2="1"><stop stop-color="#703311"/><stop offset=".27" stop-color="#f89e2b"/><stop offset=".72" stop-color="#ffe482"/><stop offset="1" stop-color="#ffb139"/></linearGradient>
-    </defs>
-    <g clip-path="url(#inner-door)">
-      <path d="M330 1170h205v299H330z" fill="url(#hall)"/>
-      <g class="door-leaf">
-        <g clip-path="url(#inner-door)"><image href="assets/garden-close.png" width="863" height="1823"/></g>
-        <path d="M435 1184C482 1184 522 1223 522 1279V1464" stroke="#42200e" stroke-width="7" fill="none"/>
-        <path d="M526 1279V1464" stroke="#ec892d" stroke-width="3"/>
-      </g>
-    </g>
-    <path d="M500 1471h28l20 17h-75z" fill="#ffe17c" opacity=".52"/>
-  </svg>`;
+  const door='<i class="doorway"><i class="door-leaf"></i></i>';
 
   // The shaker and the stream share one coordinate system regardless of screen ratio.
   const bar=`<svg class="countertop" viewBox="0 0 910 1728" preserveAspectRatio="none" aria-hidden="true">

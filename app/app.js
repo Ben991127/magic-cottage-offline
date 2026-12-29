@@ -93,13 +93,14 @@ function renderScene() {
   const title=prefs.sound?'关闭音效':'开启音效';
   root.className=home?'outside':'indoor '+scene;
   root.innerHTML=`<div class="world">
-    <img class="art" src="assets/${scene==='tavern'?'tavern-empty':scene+'-close'}.png" draggable="false" alt="">
+    <img class="art" src="assets/visitors/${scene}.png" draggable="false" alt="">
     ${sceneTargets()}${house.art(scene)}</div>
     <header>${heading}${home?`<div class="tools">${tool('sound',title,prefs.sound?'sound':'mute')}${tool('settings','设置','gear')}</div>`:''}</header>
     ${home?'':xiaojia.room()}
     ${home?`<button class="board" type="button" data-do="blackboard" aria-label="打开今日小黑板"><div class="slate">${blackboard.summary()}</div></button>`:''}`;
   root.querySelector('[data-do=sound]')?.setAttribute('aria-pressed', prefs.sound);
   computer.decorate();
+  document.dispatchEvent(new CustomEvent('cottage:scene',{bubbles:true,detail:{id:scene,scene,world:root.querySelector('.world')}}));
 }
 
 function enter(id) {
@@ -205,10 +206,10 @@ function welcome(){
     <p class="intro">${computer.active?'点左侧菜单，直接打开木桌、吧台、便签或藏书阁。<br>也可以双击小屋的楼层，进屋看看我的朋友们。':'想去哪儿，就点两下楼层或物件。<br>下滑上楼，上滑下楼，一楼上滑回屋外。'}</p>
     <div class="tour">
       <div>${icon('cards')}<div><strong>一楼 · 魔术酒馆</strong><p>来木桌记魔术，去吧台排节目。</p></div></div>
-      <div>${icon('note')}<div><strong>二楼 · 杂物间</strong><p>有灵感啦？快贴到便签板上！</p></div></div>
+      <div>${icon('note')}<div><strong>二楼 · 杂物间</strong><p>贴张便签，找 Juan 练练牌序。</p></div></div>
       <div>${icon('library')}<div><strong>三楼 · 阁楼藏书阁</strong><p>点书架选书，点桌上的书接着读。</p></div></div>
     </div>
-    <p class="jia-note">有问题就来问我吧，每层楼都能找到我！<br>点我，再选<b>「设置 → 使用指引」</b>看详情。</p>
+    <p class="jia-note">在「设置 → 访客簿」邀请朋友，点魔术师聊几句。<br>点我，再选<b>「设置 → 使用指引」</b>看详情。</p>
     <p class="question">准备好进入魔法小屋了吗？</p>
     <button class="paper-button primary" data-do="ready">准备好了</button>`;
 }
@@ -217,8 +218,13 @@ function instructions(){
     ${computer.active?'<h3>电脑操作</h3><p>左侧菜单可直接进入各个房间的功能。木桌单击一行看详情，双击编辑。按 ↑ ↓ 浏览，按 Ctrl + F 搜索，按 Ctrl + S 保存编辑。点「多行显示」展开效果摘要，点「收起详情」查看更多列，点表头排序。批量操作时按住 Shift 可连续选择多行。按 Esc 返回。</p>':''}
     <h3>进入魔法小屋</h3>
     <p>点大门、中层窗户或屋顶圆窗，门会微开或灯会亮起。再点一次进入对应楼层。屋内下滑上楼、上滑下楼。在一楼向上滑可回到屋外。点物件两次打开，点动物一次就有回应。</p>
+    <h3>小屋访客</h3>
+    <p>轻点魔术师就能听一段故事。再碰面时，他们会换个话题。点文字可显示整句，再点继续。电脑可用回车、方向键和数字键，按 Esc 离开。</p>
+    <p>Vernon 坐在吧台时，直接点铜杯就能再看一次三杯球。你可以点桌面上的杯子，也可以选对话框中的位置。</p>
+    <p>出场随本机日期、时段和练习情况变化。在「设置 → 访客簿」可以邀请魔术师，点「纪念册」重演节目，点「对话设置」调整语速、提示音和自动来访。屋内点小加就能找到设置。</p>
+    <p>二楼的牌序机可随时练习莫妮卡牌序。先选范围和题数，再顺序背诵或答题。Juan 在场时，机器上可请他抽考三到五题。</p>
     <h3>小加在哪里？</h3>
-    <p>一楼看标题下方右侧，二楼看标题下方左侧，三楼看书架右下方。点小加叫醒它，选「玩耍」它就会飘到另一边，再点它就会飞回来。选「设置」可以调声音、备份小屋或查看使用指引。</p>
+    <p>一楼看标题下方右侧，二楼看标题下方左侧，三楼看书架右侧。点小加叫醒它，选「玩耍」它就会飘到另一边，再点它就会飞回来。选「设置」可以调声音、备份小屋或查看使用指引。</p>
     <h3>今日小黑板</h3>
     <p>小加每天从木桌挑三条回忆。点开黑板，点每条左上角的范围，可选往年今天、近一周、近一个月、近半年、半年到一年或全部记录。缺少合适的记录时，小加会从其他范围补上。</p>
     <p>点一句回忆能打开原笔记。点「换一批」重新挑选，或用「编辑」写下自己的话。手写的内容会一直保留，点「恢复自动」才会重新推荐。日期按首次记录时间计算，缺失的日期可以在木桌补填。</p>
@@ -251,7 +257,8 @@ function sounds() {
     <p class="help">总开关同时控制点击、翻页、炉火声和背景音乐。节目册里的排练配乐由你单独控制。</p>`;
 }
 function settings() {
-  return `<button class="switch help-link" data-do="sounds"><span>${icon('sound')}声音</span>${icon('arrow')}</button>
+  return `<button class="switch help-link" data-do="visitors"><span>${icon('library')}访客簿</span>${icon('arrow')}</button>
+    <button class="switch help-link" data-do="sounds"><span>${icon('sound')}声音</span>${icon('arrow')}</button>
     <button class="switch help-link" data-do="backup"><span>${icon('chest')}备份与恢复</span>${icon('arrow')}</button>
     <button class="switch help-link" data-do="help"><span>${icon('note')}使用指引</span>${icon("arrow")}</button>
     <p class="totals">魔术 ${records.tricks.length} 个　·　便签 ${records.notes.length} 条</p>
@@ -278,6 +285,7 @@ function openPanel(next,id=''){
   computer.reflect();
   if(!page) {
     panels.replaceChildren();
+    document.dispatchEvent(new CustomEvent('cottage:panel',{bubbles:true,detail:{id:page}}));
     return;
   }
   const list=['tricks','notes'].includes(page);
@@ -304,6 +312,7 @@ function openPanel(next,id=''){
   if(page==='backup') backup.mount();
   if(edit) formBefore=formState(document.getElementById('editor'));
   panels.querySelector('.plain, [data-do=ready]').focus({preventScroll:true});
+  document.dispatchEvent(new CustomEvent('cottage:panel',{bubbles:true,detail:{id:page}}));
 }
 function ask(title, message, yes, callback) {
   confirmBox.querySelector('h2').textContent=title;
@@ -314,6 +323,7 @@ function ask(title, message, yes, callback) {
   confirmBox.showModal();
 }
 function goBack() {
+  if(window.Visitors?.back?.()) return true;
   if(page==='welcome') return true;
   if(deskData.closeOrder()||categoryPicker.close()) return true;
   if(confirmBox.open){ confirmBox.close('cancel'); return true; }
@@ -396,6 +406,7 @@ document.addEventListener('click',e=>{
   if(action==='sound') {togglePref('sound');return;}
   if(!btn.classList.contains('hotspot')) chime();
   switch(action){
+    case 'visitors':Visitors.openBook();break;
     case 'back':goBack();break;
     case 'xiaojia':xiaojia.tap();break;
     case 'play-jia':xiaojia.fly();break;
@@ -439,6 +450,8 @@ xiaojia.init();
 ambience.init();
 blackboard.init();
 computer.init();
-renderScene();
-if(prefs.guide) openPanel('welcome');
-if(dataBlocked) notify('本地存储不可用，请检查权限。');
+document.addEventListener('DOMContentLoaded',()=>{
+  renderScene();
+  if(prefs.guide) openPanel('welcome');
+  if(dataBlocked) notify('本地存储不可用，请检查权限。');
+},{once:true});

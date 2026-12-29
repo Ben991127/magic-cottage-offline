@@ -3,7 +3,60 @@
 // Keep the original origin, keys and object stores. An existing installation
 // never has to copy its library or songs just to open the new app.
 const KEY='magic-cottage.offline.v1';
-const appVersion='0.16';
+const appVersion='0.23';
+// Inlined into the standalone local-data.js. Save only these three JSON records,
+// preserving the distinction between a missing key and an empty record.
+const visitorStorage=(()=>{
+  const keys=['mc-visitor-mnemonica-v1','mc-visitors-v1','mc-visitor-settings-v1'];
+  const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+
+  function snapshot(){
+    // The standalone backup codec can also run without a browser storage area.
+    if(!globalThis.localStorage) return undefined;
+    const data={};
+    for(const key of keys) data[key]=localStorage.getItem(key);
+    return data;
+  }
+
+  function valid(data){
+    if(data===undefined) return true; // Pre-visitor backups and checkpoints.
+    if(!object(data)||Object.keys(data).length!==keys.length) return false;
+    try{
+      return keys.every(key=>data[key]===null||
+        (typeof data[key]==='string'&&object(JSON.parse(data[key]))));
+    }catch{return false;}
+  }
+
+  function set(key,value){
+    if(value===null) localStorage.removeItem(key);
+    else localStorage.setItem(key,value);
+  }
+
+  function commit(incoming,before,saveJournal){
+    if(incoming===undefined) return saveJournal();
+    if(!valid(incoming)||!before) throw Error('练习或访客记录格式异常。');
+    if(keys.some(key=>localStorage.getItem(key)!==before[key])){
+      throw Error('当前资料有变化，请重新选择备份。');
+    }
+    // Apply shrinking writes first. If a quota or stale-journal check fails,
+    // roll back exactly the writes that succeeded, in reverse order.
+    const delta=key=>(incoming[key]?.length||0)-(before[key]?.length||0);
+    const changed=keys.filter(key=>incoming[key]!==before[key]).sort((a,b)=>delta(a)-delta(b));
+    const applied=[];
+    try{
+      for(const key of changed){
+        set(key,incoming[key]);
+        applied.push(key);
+      }
+      return saveJournal();
+    }catch(error){
+      for(const key of applied.reverse()) set(key,before[key]);
+      throw error;
+    }
+  }
+  return {snapshot,valid,commit};
+})();
+
 const localData=(()=>{
   const schema=2;
   const defaults={sound:true,fire:true,music:true,guide:true};
@@ -114,7 +167,7 @@ const localData=(()=>{
   }
   function snapshot(row){
     const {rollback,storageId,cloudSync,...portable}=row;
-    return portable;
+    return {...portable,visitorData:visitorStorage.snapshot()};
   }
   const checkpoint=id=>file('checkpoint','get',id);
   // A checkpoint points at the previous physical files, so undo is possible
@@ -122,17 +175,19 @@ const localData=(()=>{
   async function install(incoming,expected){
     if(dataBlocked||records!==expected||!current()) throw Error('当前资料有变化，请重新选择备份。');
     const {rollback:previous,cloudSync,...before}=expected;
-    const {cloudSync:ignore,...restored}=incoming;
+    const {cloudSync:ignore,visitorData,...restored}=incoming;
+    before.visitorData=visitorStorage.snapshot();
     const id=uid(),at=Date.now();
     await file('checkpoint','put',id,before);
     try{
       if(expected!==records) throw Error('当前资料有变化，请重新选择备份。');
-      records=save({...restored,rollback:{id,at}});
+      records=visitorStorage.commit(visitorData,before.visitorData,()=>save({...restored,rollback:{id,at}}));
     }catch(err){
       await file('checkpoint','delete',id).catch(()=>{});
       throw err;
     }
     prefs={...records.settings};
+    document.dispatchEvent(new CustomEvent('cottage:restored',{bubbles:true,detail:{}}));
     try{localStorage.setItem(KEY+'.prefs',JSON.stringify(prefs));}catch{}
     if(previous){
       // Retire only the superseded checkpoint, never the active files on undo.

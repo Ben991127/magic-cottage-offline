@@ -131,7 +131,7 @@ const house=(()=>{
       if(!start||e.pointerId!==start.id||page||start.from!==scene) return;
       const dy=e.clientY-start.y,dx=e.clientX-start.x;
       if(e.pointerType==='touch'&&Math.hypot(dx,dy)<12){
-        touchTap=e.target.closest('.hotspot,[data-pal]');
+        touchTap=e.target.closest('.hotspot,[data-pal],[data-visit],[data-rabbit]');
         return;
       }
       if(Math.abs(dy)<56||Math.abs(dy)<Math.abs(dx)*1.4) return;

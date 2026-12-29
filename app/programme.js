@@ -516,7 +516,10 @@ const programme=(()=>{
       player=scoreMusic.player(book.clips,element);
     }
     draw();practiceTick(true);
-    if(first) timer=setInterval(practiceTick,40);
+    if(first){
+      timer=setInterval(practiceTick,40);
+      document.dispatchEvent(new CustomEvent('cottage:rehearsal',{bubbles:true,detail:{id:book.id}}));
+    }
   }
   function practiceTick(seek=false){
     if(paused) return;
