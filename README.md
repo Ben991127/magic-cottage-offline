@@ -2,11 +2,25 @@
 
 魔法小屋是给魔术爱好者用的离线笔记和排练工具，支持安卓和 Windows。作者为超加飞。
 
+## 下载单机版 v0.16
+
+[![安卓下载 APK](art/download-android.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.16/MagicCottage-Offline-v0.16.apk)
+[![Windows 下载 EXE](art/download-windows.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.16/MagicCottage-Offline-v0.16-Windows.exe)
+
+[下载完整 ZIP（含安卓、Windows 和中文说明）](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.16/MagicCottage-Offline-v0.16.zip) · [查看所有版本](https://github.com/Ben991127/magic-cottage-offline/releases)
+
+- **安卓 8 及以上**　下载 APK 后打开文件，按手机提示安装。
+- **64 位 Windows**　双击 EXE 即可使用，无需安装 Python。浏览器打开后，请保留启动窗口。
+
+无需登录。笔记保存在当前设备，换机或卸载前请先导出备份。
+
+## 在小屋里可以做什么
+
 - **木桌**可以记录魔术的效果、方法、作者和来源，支持分类、搜索和批量导入。
 - **酒馆吧台**可以安排节目顺序、写台词，并在时间轴上编排配乐。
 - **藏书阁**可以添加本地书籍，保存阅读进度和笔记。
 
-## 在电脑上运行
+## 从源码运行
 
 安装 Python 3.11 或更高版本后，在仓库根目录执行下面的命令。直接运行源码只需 Python 标准库。
 
