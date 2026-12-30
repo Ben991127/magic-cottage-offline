@@ -5,7 +5,7 @@
 window.PalmsAct=(()=>{
   const names=['红桃 3','黑桃 8','方块 K'],faces=['3H','8S','KD'];
   const ink='#351929',cream='#fff2ce',peach='#ecb687',red='#c42b39',gold='#ffd367';
-  const star='M52 10L69 58L26 28L79 28L36 58Z';
+
   let signature='';
 
   async function play(c){
@@ -15,21 +15,26 @@ window.PalmsAct=(()=>{
       let again=false;
       do{
         signature='';
-        const redo=await c.choose('elmsley','请在'+names[i]+'上画颗星。轻点牌面也能印一颗。',['签好了','重画'],
+        const redo=await c.choose('elmsley','请在'+names[i]+'上亲手签个名，或者画下自己的记号。',['签好了','重写'],
           'aePalmSign'+i+(again?'r':''));
-        if(!redo)break;
+        if(!redo&&signature)break;
         again=!again;
       }while(true);
-      if(!signature)signature=star;
+
       await c.say('elmsley','这张牌现在是世界上独一无二的了。至少，理论上是这样。','aePalmSigned'+i);
       await c.say('elmsley','把三张牌都洗回去。小家伙，你手里那张可要拿好。','aePalmLost');
-      await c.say('elmsley','酒保的梅花 A……原来拿去垫咖啡了。','aePalmCup');
-      await c.say('elmsley','小加的方块 7 躲在空牌盒里。看来盒子得换个名字了。','aePalmBox');
-      await c.choose('elmsley','这两张也请小兔收着。你来翻开它最早拿到的那张。',['请小兔摊开爪子'],'aePalmOpen');
+      await c.say('elmsley','酒保先生，请报出那张牌。梅花 A？在我外套的侧袋里。','aePalmSide');
+      await c.say('elmsley','小兔，请抬起一只爪子。把它放在原来那张下面。','aePalmTwo');
+      await c.say('elmsley','小加，你的方块 7 在我的胸前内袋。','aePalmChest');
+      await c.say('elmsley','这次放在最上面。现在你手里一共三张。','aePalmThree');
+      await c.say('elmsley','还差你的。奇怪，我的口袋已经空了。','aePalmEmpty');
+      await c.say('xiaojia','我先拿回最上面这一张。没错，方块 7！','aePalmReturn');
+      await c.say('fox','最下面这张是我的梅花 A。谢谢，小家伙。','aePalmOne');
+      await c.choose('elmsley','现在只剩最初的那张了。我们把密室打开看看？',['请小兔摊开爪子'],'aePalmOpen');
       const reveal='aePalmReveal'+i;
-      await c.say('scarf','是你画了星星的'+names[i]+'！可是……我一直拿着它呀。',reveal);
-      c.earn('palms','提前抵达的签名','你还没落笔，红围巾小兔就已经捧着那张画了星星的牌。');
-      await c.say('elmsley','是的。我正想请教你，你是怎么让他在上面签字的？',reveal);
+      await c.say('scarf','是你签了名的'+names[i]+'！可是……我一直拿着它呀。',reveal);
+      c.earn('palms','提前抵达的签名','你还没落笔，红围巾小兔就已经捧着那张带着你签名的牌。');
+      await c.say('elmsley','只有一件事我还没想明白。你是怎么隔着它的爪子签上名的？',reveal);
     }finally{signature='';}
   }
 
@@ -40,8 +45,8 @@ window.PalmsAct=(()=>{
     const paw=p(ink,'M-5 -6H4V-4H7V3H5V6H-5V4H-7V-4H-5Z')+
       r(-5,-3,10,6,peach)+r(-4,-4,7,8,cream)+r(-5,-3,10,4,cream)+
       r(-2,2,1,2,peach)+r(1,2,1,2,peach);
-    const others=holding?at(-24,42,card('AC'),'rotate(-18 11 24)')+
-      at(3,42,card('7D'),'rotate(18 11 24)'):'';
+    const bottom=holding>=2?at(-27,42,card('AC'),'rotate(-18 11 24)'):'';
+    const top=holding===3?at(6,42,card('7D'),'rotate(18 11 24)'):'';
     return at(34,1,shade(0,73,25)+
       at(-14,2,ear,'rotate(-11)')+at(11,1,ear,'rotate(10)')+
       p(ink,'M-15 17H15V20H19V25H22V38H18V42H14V46H11V50H-11V46H-14V42H-18V38H-22V25H-19V20H-15Z')+
@@ -51,7 +56,7 @@ window.PalmsAct=(()=>{
       p(ink,'M-1 36H1V38H4V39H-4V38H-1Z')+
       p(ink,'M-16 41H15V50H18V58H13V54H-15V50H-17V43H-16Z')+
       r(-15,43,28,6,'#f23c31')+r(-9,44,11,1,'#ff9572')+r(9,46,6,9,red)+
-      others+(!open?at(-10.5,47,card('blue')):'')+at(-11,60,paw)+at(11,60,paw));
+      bottom+(!open?at(-10.5,47,card('blue')):'')+top+at(-11,60,paw)+at(11,60,paw));
   }
 
   // The wide card and its signature use the same coordinates at both
@@ -65,16 +70,18 @@ window.PalmsAct=(()=>{
     const corner=text(13,18,16,faces[i][0],color)+at(6,24,p(color,suit));
     return at(104,0,card('blank'),'rotate(90) scale(3.43 3.47)')+corner+at(104,72,corner,'rotate(180)')+
       '<g fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">'+
-      (drawing?'<path data-palm-guide d="'+star+'" stroke="#c89562" stroke-width="1.3" stroke-dasharray="2 4"/>':'')+
+      (drawing?'<path data-palm-guide d="M23 50H81" stroke="#b3885f" stroke-width="1" stroke-dasharray="2 3"/>':'')+
       '<path data-palm-ink d="'+signature+'" stroke="#5540a1" stroke-width="3.1"/></g>';
   }
 
   function write(figure){
     const pad=figure.querySelector('.ae-palm-pad'),path=figure.querySelector('[data-palm-ink]');
     const guide=figure.querySelector('[data-palm-guide]');
+    const done=document.querySelector('.v-dialog [data-answer="0"]');
+    if(done)done.disabled=true;
     let active=null,previous='',stroke='',start;
     const set=value=>{
-      signature=value;
+      signature=value;if(done)done.disabled=!value;
       path.setAttribute('d',value);
       guide.setAttribute('opacity',value?'0':'1');
     };
@@ -102,40 +109,39 @@ window.PalmsAct=(()=>{
     pad.onpointerup=e=>{
       if(e.pointerId!==active)return;
       active=null;
-      if(!stroke&&!previous)set(star);
+      if(!stroke)set(previous+'M'+start.join(' ')+'l.1 .1');
     };
     pad.onpointercancel=()=>{active=null;set(previous);};
     pad.onclick=e=>{
       e.stopPropagation();
-      if(!signature)set(star);
+
     };
   }
 
-  function coffee(){
-    const {at,r,p,shade}=window.TableArt;
-    return at(105,38,shade(0,20,23)+r(12,-8,12,16,ink)+r(13,-6,9,12,cream)+r(14,-4,6,8,'#85452c')+
-      p(ink,'M-17 -13H17V9H14V14H9V17H-9V14H-14V9H-17Z')+
-      p(cream,'M-15 -11H15V8H12V12H7V15H-7V12H-12V8H-15Z')+
-      r(-13,-9,26,5,ink)+r(-10,-8,18,2,'#90492a')+r(-15,1,30,4,'#4c8790')+r(-12,6,24,2,gold));
-  }
   function table(step){
-    const {r,at,card,motion,shade}=window.TableArt;
-    const first=step==='Cup'||step==='Box',second=step==='Box';
-    const box=r(0,0,36,44,ink)+r(2,2,32,40,'#e0a652')+r(4,4,28,36,'#69303d')+
-      r(7,7,22,30,'#ad3642')+r(14,18,8,8,gold)+r(16,16,4,12,gold)+r(12,20,12,4,gold);
-    const deck=at(132,15,shade(16,48,17)+[4,2,0].map((dy,j)=>at(0,dy,step==='Lost'?
+    const {r,at,card,motion,shade,text,p}=window.TableArt;
+    const deck=at(153,12,shade(16,52,18)+[4,2,0].map((dy,j)=>at(0,dy,step==='Lost'?
       '<g class="ae-palm-shuffle" style="--ae-offset:'+(j===1?-31:32)+'px">'+card('blue')+'</g>':card('blue'),'scale(1.5)')).join(''));
-    return (first?at(66,23,step==='Cup'?motion('flip',card('AC')):card('AC'),'scale(1.6) rotate(-9 10 15)'):'')+
-      coffee()+deck+(second?at(162,3,motion('reveal',card('7D')),'scale(1.6) rotate(-8 10 15)'):'')+
-      at(181,26,shade(18,43,18)+box);
+    if(!step||step==='Lost')return deck+text(97,44,11,'1 张',cream);
+    const side=step==='Side',chest=step==='Chest';
+    if(side||chest){
+      const cloth=p(ink,'M0 0H64V67H0Z')+r(2,2,60,62,'#31335a')+r(7,40,50,2,'#eac06d')+r(7,43,50,17,'#242342');
+      return at(88,7,cloth)+at(105,2,motion('reveal',card(side?'AC':'7D')),'scale(1.45)')+
+        text(186,46,10,side?'侧袋':'内袋',cream);
+    }
+    const count=['Three','Empty'].includes(step)?3:step==='Two'||step==='Return'?2:1;
+    return text(92,47,11,count+' 张',gold)+
+      (['Return','One','Open'].includes(step)?at(171,16,card('7D'),'scale(1.4)'):'')+
+      (['One','Open'].includes(step)?at(127,16,card('AC'),'scale(1.4)'):'');
   }
 
   function show(figure,key){
-    const m=/^aePalm(Pick|Sign|Signed|Lost|Cup|Box|Open|Reveal)?([012]?)r?$/.exec(key);
+    const m=/^aePalm(Pick|Sign|Signed|Lost|Side|Two|Chest|Three|Empty|Return|One|Open|Reveal)?([012]?)r?$/.exec(key);
     if(!m)return false;
     const {at,card,p,motion,glint,shade}=window.TableArt;
     const step=m[1],i=+m[2],reveal=step==='Reveal',draw=step==='Sign';
-    let art=bunny(step==='Open'||reveal,reveal),controls='',label='红围巾小兔夹着一张蓝背牌';
+    const held=['Three','Empty'].includes(step)?3:['Two','Chest','Return'].includes(step)?2:1;
+    let art=bunny(held,reveal),controls='',label='红围巾小兔夹着 '+held+' 张牌';
     function hit(x,y,w,h,title,attr){
       controls+='<button type="button" '+attr+' aria-label="'+title+'" style="left:'+x/2.2+'%;top:'+y/.8+
         '%;width:'+w/2.2+'%;height:'+h/.8+'%"></button>';
@@ -148,10 +154,10 @@ window.PalmsAct=(()=>{
         hit(x-3,5,48,69,'选'+names[j],'data-action="'+j+'"');
       });
     }else if(draw||step==='Signed'||reveal){
-      label=reveal?'小兔摊开双爪，手中是签过名的'+names[i]:names[i]+(draw?'，画一颗星':'，画好了星星');
+      label=reveal?'小兔摊开双爪，手中是签过名的'+names[i]:names[i]+(draw?'，请签名':'，已签名');
       const face=signedCard(i,draw);
       art+=shade(140,76,51)+at(88,4,reveal?'<g class="ae-palm-arrive">'+face+'</g>':face);
-      if(draw)hit(88,4,104,72,'在牌面上画星星，或轻点印上星星','class="ae-palm-pad"');
+      if(draw)hit(88,4,104,72,'在牌面上写下签名或记号','class="ae-palm-pad"');
       else art+=glint(82,18)+glint(198,59,true);
     }else if(step==='Open'){
       label='点小兔，翻开它最早拿到的牌';
@@ -159,8 +165,8 @@ window.PalmsAct=(()=>{
       art+=at(71,56,motion('pointer',p(gold,'M-8 0L1 -8V-4H10V4H1V8Z')))+table(step);
     }else{
       art+=table(step);
-      if(step==='Cup')label+='。梅花 A 从杯底露出来。';
-      if(step==='Box')label+='。梅花 A 在杯底，方块 7 在牌盒里。';
+      if(step==='Side')label+='。从侧袋取出梅花 A。';
+      if(step==='Chest')label+='。从胸前内袋取出方块 7。';
     }
     figure.classList.add('ae-palm');
     figure.setAttribute('role',controls?'group':'img');

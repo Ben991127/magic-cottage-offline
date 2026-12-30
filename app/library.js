@@ -167,6 +167,9 @@ const library = (() => {
     if(page==='reading'&&e.target.matches('.page-jump input')) jump(e.target);
   });
   document.addEventListener('keydown',e=>{
+    if(!wide()&&e.key==='Enter'&&page==='reading'&&e.target.matches('.page-jump input')){
+      e.preventDefault();jump(e.target);e.target.blur();return;
+    }
     if(!wide()||e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]')) return;
     if(page==='books'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){
       e.preventDefault();
@@ -231,11 +234,12 @@ const library = (() => {
     leaf.closest('.journal').classList.add('pdf-book');
     try {
       const blob=await fileStore('get',selected.id);
-      const data=await blob.arrayBuffer();
+      if(t!==ticket)return;
       await scripts();
       if(ticket!==t) return;
-      loading=loadPDF(data);
+      loading=loadPDF(blob);
       const doc=await loading.promise;
+      if(ticket!==t)return;
       const current=await doc.getPage(number);
       if(ticket!==t) return;
       const saved=records.positions[selected.id+'-view']||{};
@@ -248,7 +252,7 @@ const library = (() => {
   // File contents stay in IndexedDB. Only titles, page counts and progress go into localStorage.
   const fileStore=(action,id,file)=>localData.file('book',action,id,file);
   function scripts(){
-    return ready ||= Promise.all(['pdf.worker','pdf'].map(name=>new Promise((resolve,reject)=>{
+    return ready ||= Promise.all(['pdf.worker','pdf','openjpeg'].map(name=>new Promise((resolve,reject)=>{
       const script=document.createElement('script');
       script.onload=resolve;
       script.onerror=reject;
@@ -256,7 +260,27 @@ const library = (() => {
       document.head.appendChild(script);
     })));
   }
-  const loadPDF=data=>pdfjsLib.getDocument({data,isEvalSupported:false,useWasm:false,useSystemFonts:true});
+  // Never copy the whole scan into one ArrayBuffer. PDF.js can request the
+  // trailer and the visible page independently, including on file:// WebViews.
+  function loadPDF(blob){
+    const size=512*1024;
+    let cancelled=false,task;
+    class BookRange extends pdfjsLib.PDFDataRangeTransport {
+      async requestDataRange(begin,end){
+        try{
+          const chunk=await blob.slice(begin,end).arrayBuffer();
+          if(!cancelled)this.onDataRange(begin,new Uint8Array(chunk));
+        }catch(error){
+          if(!cancelled){cancelled=true;task.destroy().catch(()=>{});}
+        }
+      }
+      abort(){cancelled=true;}
+    }
+    const range=new BookRange(blob.size,new Uint8Array(0),true);
+    task=pdfjsLib.getDocument({range,length:blob.size,rangeChunkSize:size,disableStream:true,
+      disableAutoFetch:true,isEvalSupported:false,useWasm:false,useSystemFonts:true});
+    return task;
+  }
   async function importBook(file,target=null,input=document.getElementById('import-pdf')) {
     if(!file) return;
     const id=target?.id||'local'+localData.uid();
@@ -273,7 +297,7 @@ const library = (() => {
         content=book;
       }else{
         await scripts();
-        task=loadPDF(await file.arrayBuffer());
+        task=loadPDF(file);
         const doc=await task.promise;
         item={id,format:'pdf',title:file.name.replace(/\.pdf$/i,'')||'未命名',count:doc.numPages};
         content=new Blob([file],{type:'application/pdf'});

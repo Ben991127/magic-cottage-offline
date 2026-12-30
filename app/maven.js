@@ -29,7 +29,7 @@ window.MavenActs=(()=>{
     if(c.read('philGoldstein')){
       await c.say('max','牌夹上写着 Phil Goldstein。那个人也只带了一位皇后。','mmBlank');
       c.earn('phil','Phil 的小叠牌','从《Focus》扉页一路认到了 B’Wave 的署名。');
-    }else await c.say('max','要是想知道这副牌是谁的，翻翻书架上那本《Focus》的扉页。','mmBlank');
+    }else await c.say('max','要是想知道这副牌是谁的，下次见面，请我翻开《Focus》的扉页。','mmBlank');
   }
 
   function queen(s){

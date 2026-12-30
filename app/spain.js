@@ -175,7 +175,7 @@ window.SpanishActs=(()=>{
     if(pos)await c.say('juan','打开你保管的那副，跟我一起数。先数到 '+pos+'。','juCount:'+pos+':'+face);
     await c.action('juan',(pos?'停！':'第一张就到了！')+'第 '+n+' 张，'+title(face)+'。你自己翻，我不敢看。','juWait:'+n+':'+face);
     await c.say('juan','你要的牌，正好在你要的位置！','juResult:'+n+':'+face);
-    await c.say('juan','¡Chan, tatachán! ……我的弓呢？啊，在这儿！','juBravo:'+face);
+    await c.say('juan','¡Chan, tatachán! 谢谢，谢谢！','juBravo:'+face);
     c.earn('acaan','任意牌，任意位置','数字和牌都由你选，第一副牌从头到尾都在你手里。');
   }
   function countView(n,face,moving,turned){
@@ -213,8 +213,8 @@ window.SpanishActs=(()=>{
     await c.action('ascanio','请按一下牌叠。轻一点，别惊动她。','asPress');
     await c.say('ascanio','我知道皇后在哪儿了。至少，我知道她不在哪儿。','asEscape');
     await c.say('ascanio','……失陪。我的右胳膊底下有点痒。','asSleeve');
-    await c.say('ascanio','下次得给这位女士单独订一张车票。','asBow');
-    c.earn('lady','坐不住的皇后','四位红衣同伴也没能留住她，黑桃皇后最后藏在了右臂下。');
+    await c.say('narrator','他略显懊恼，把皇后推到两对红牌正中。停了一会儿，抬眼看着你，笑了。','asBow');
+    c.earn('lady','坐不住的皇后','他从右臂下找回皇后，送她回到两对红牌正中。');
   }
   const redFour=['3H','5D','7H','9D'];
   const hand=(faces,y=12,cls='')=>faces.map((f,i)=>draw(11+i*26,y,f,cls,1.12)).join('');
@@ -244,13 +244,81 @@ window.SpanishActs=(()=>{
           el.insertAdjacentHTML('beforeend','<span class="as-lady"><svg viewBox="0 0 21 30" aria-hidden="true">'+card(queen)+'</svg></span>');
         }
         break;
-      case 'asBow':svg(el,'皇后回到桌上，四红一黑',row()+draw(130,12,queen,'deal',1.12)+glint(156,16));break;
+      case 'asBow':svg(el,'皇后回到桌上，四红一黑',['3H','5D',queen,'7H','9D'].map((f,i)=>draw(6+i*33,i===2?17:10,f,i===2?'deal':'',1.12)).join('')+glint(98,14));break;
       default:return false;
     }
     return true;
   }
 
+  async function four(c){
+    const say=(line,step)=>c.say('ascanio',line,'asPair'+step);
+    const tap=(line,step)=>c.action('ascanio',line,'asPair'+step);
+    await say('两张红牌，两张黑牌。牌盒是空的。把它合起来，给我们当一张小桌子。','Start');
+    await say('黑的在上面。没洗，也没切。我从底下拿走两张红的，放在盒盖上。','Red');
+    await tap('红桃 9 在这里。请在牌盒上，轻轻敲一下。','First');
+    await say('黑的到了盒上。红的……在我手里。','BlackBox');
+    await say('我来解释。盒子什么也没做。放一张黑牌，像这样一敲……','Single');
+    await say('它就变红了。','SingleRed');
+    await say('看仔细。我让你瞧见一张红牌，放下去的，却是紧挨着的黑牌。第二张也一样。','Explain');
+    await tap('现在你知道了，放下去的是两张黑的。可真正要紧的，是你敲的这一下。','Second');
+    await say('咦，盒上的两张都是红的。两张黑的，留在了我手里。','RedBox');
+    await say('你大概要问，为什么偏要从底下拿？这一次就从最上面，直接拿两张黑的。','Direct');
+    await tap('两张黑的放在盒顶。瞧，我手里的还是两张红的。请再敲一下。','Last');
+    await say('刚才还在手里的两张红牌……变黑了。','Hands');
+    await say('两张红的呢？就在这儿。','Final');
+    c.earn('vernonFour','我给戴弗农演过的魔术','牌盒只是一个小台子，轻轻一敲，两对牌就交换了位置。');
+  }
+  async function knives(c){
+    const say=(line,step)=>c.say('ascanio',line,'asKnife'+step);
+    await say('这把白色的小折刀，我想让它消失。请先记住它的颜色。',0);
+    await say('好，白色不见了。刀倒是还在。',1);
+    await say('你不信它原来是白色的？正巧，我还有一把白的。',2);
+    await say('请看右边，刚拿出来的这一把。白色又不见了。',3);
+    await say('这回你一直看着右边。左边那把绿色的呢？',4);
+    await say('瞧，白的又回来了。可是，红的到哪儿去了？',5);
+    await say('原来躲在袖口。现在该收起来了。',6);
+    await c.action('ascanio','替我碰一下这只手。轻一点。','asKnife7');
+    await say('……小心，别让它们滚下桌子。',8);
+    c.earn('knives','变色小刀','红刀从袖口钻了出来。摊开手，桌上落满了迷你小刀。');
+  }
+  function pairs(el,step){
+    const red=['9H','10D'],black=['8S','10C'],down=['blue','blue'];
+    const map={
+      Start:[[],[...red,...black]],Red:[red,down],First:[down,down],BlackBox:[black,red],
+      Single:[['8S'],['blue','blue','blue']],SingleRed:[['9H'],['blue','blue','blue']],
+      Explain:[black,down],Second:[down,down],RedBox:[red,black],Direct:[black,red],
+      Last:[down,red],Hands:[down,black],Final:[red,black]
+    };
+    const [on,hand]=map[step],wait=['First','Second','Last'].includes(step);
+    const rowAt=(cards,center,offset)=>cards.map((f,i)=>draw(center-12+(i-(cards.length-1)/2)*offset,12,f,wait?'deal':'flip',1.12)).join('');
+    const table=r(8,6,65,45,ink)+r(10,8,61,40,'#9a3536')+r(12,9,57,37,gold)+r(13,10,55,35,'#9f3840')+text(40,32,10,'✦',gold);
+    svg(el,'盒上 '+(on.map(titleOrBack).join('、')||'空')+'，手中 '+hand.map(titleOrBack).join('、'),
+      table+rowAt(on,40,26)+rowAt(hand,119,hand.length===4?17:26)+text(40,59,7,'盒顶',cream)+text(119,59,7,'手中',cream)+(wait?ping(40):''));
+    if(wait)knob(el,'轻敲盒顶',5,70);
+    function titleOrBack(f){return f==='blue'?'暗牌':title(f);}
+  }
+  function knifeArt(el,i){
+    const palette=['#fff5d6','#4cd383','#fe4c43','#ffce27','#58caff','#c07aff'];
+    function knife(x,y,n,angle,scale=1){
+      return at(x,y,r(-26,-6,52,13,ink)+r(-23,-8,46,17,ink)+r(-24,-4,48,10,'#b7b9c5')+
+        r(-21,-6,42,13,palette[n])+r(-16,-4,32,2,'#ffffff80')+r(-19,0,3,3,ink)+r(16,0,3,3,ink)+r(-8,5,16,1,'#612a2a'),
+        'rotate('+angle+') scale('+scale+')');
+    }
+    const states=[[0],[1],[1,0],[1,2],[3,2],[3,0],[3,0,2],[],[]];
+    let body=states[i].map((n,j,list)=>{
+      const sleeve=i===6&&j===2,x=list.length===1?84:list.length===2?49+70*j:28+j*55;
+      return (sleeve?r(128,0,32,19,ink)+r(130,0,28,15,'#855c56')+r(130,14,28,4,cream):'')+
+        motion('deal',knife(x,sleeve?22:34,n,sleeve?-65:j?9:-9,list.length===3?.85:1));
+    }).join('');
+    if(i===7)body=at(84,30,p(ink,'M-30 -10H-15V-16H14V-11H23V-5H29V13H20V18H-16V12H-30Z')+r(-28,-8,36,18,'#eaa672')+r(-13,-14,25,17,'#ffce91')+r(-12,-9,33,24,'#ffc08c')+r(15,-3,12,13,'#e29666')+[-9,0,9].map(x=>r(x,4,2,11,'#bf6748')).join(''))+ping(84);
+    if(i===8)body=Array.from({length:21},(_,j)=>'<g class="knife-fall" style="--delay:'+j*32+'ms">'+knife(14+j%7*23,11+Math.floor(j/7)*18+(j%3-1)*3,j%6,j*63%126-57,.36)+'</g>').join('')+glint(32,21)+glint(127,39,true);
+    svg(el,i===7?'握起的手':i===8?'满桌彩色迷你折刀':states[i].map(n=>'白绿红黄'[n]+'色折刀').join('、'),body);
+    if(i===7)knob(el,'轻碰手心',48,73);
+  }
+
   function show(el,key){
+    if(key.startsWith('asPair')){pairs(el,key.slice(6));return true;}
+    if(key.startsWith('asKnife')){knifeArt(el,+key.slice(7));return true;}
     if(key.startsWith('as'))return showLady(el,key);
     if(!key.startsWith('ju'))return false;
     const [phase,a,b,d]=key.split(':');
@@ -284,17 +352,60 @@ window.SpanishActs=(()=>{
         break;
       }
       case 'juBravo':{
-        // A floating bow and notes suggest the invisible violin. No audio track.
-        const note=p(ink,'M0 0h10v4H3v10h-2v2h-7v-6h6Z')+p(gold,'M1 1h8v2H2v10h-2v2h-5v-4h6Z');
-        const bow=r(-31,-2,63,5,ink)+r(-30,-1,61,2,'#ca6427')+r(-28,2,57,1,cream)+r(-28,-2,4,5,gold)+r(27,-2,3,5,gold);
-        svg(el,'拉起空气小提琴，庆祝找到'+title(a),draw(72,11,a,'',1.25)+
-          at(34,17,motion('float',note),'rotate(-15)')+at(119,21,motion('float',note),'rotate(10)')+
-          glint(58,40)+glint(135,12,true)+glint(66,8,true));
-        el.insertAdjacentHTML('beforeend','<span class="ju-bow"><svg viewBox="-33 -4 66 8" aria-hidden="true">'+bow+'</svg></span>');break;
+        svg(el,'Juan 拉起空气小提琴，庆祝找到'+title(a),draw(72,11,a,'',1.25)+glint(57,38)+glint(110,14,true));
+        break;
       }
       default:return false;
     }
     return true;
   }
-  return {show,littleCar,acaan,lady,picker};
+  return {show,littleCar,acaan,lady,picker,four,knives};
+})();
+// Four complete poses from the same sheet. Register each at the collar so that
+// only the hand-drawn motion changes between the different parts of the stroke.
+window.JuanCurtain=(()=>{
+  let sheet;
+  const poses=[
+    [0,0,337,21], [627,0,326,17],
+    [0,627,345,22], [627,627,330,25]
+  ];
+  // Brief passing poses between the two longer extremes of each stroke.
+  const beats=[[0,0],[230,1],[440,0],[560,2],[790,0],[940,1],
+    [1150,0],[1280,2],[1500,0],[1630,3]];
+  return host=>{
+    const portrait=host.querySelector('.v-cel');
+    if(!portrait||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(!sheet){
+      sheet=new Image();
+      sheet.src='assets/visitors/juan-salute.png';
+    }
+    sheet.decode().then(()=>{
+      if(!host.isConnected||!host.contains(portrait)||!host.closest('[data-trick^="juBravo"]')||
+         host.querySelector('.juan-finale'))return;
+      const canvas=document.createElement('canvas');
+      canvas.className='juan-finale';
+      canvas.width=564;canvas.height=520;
+      const g=canvas.getContext('2d');
+      if(!g)return;
+      const start=performance.now();
+      let last=-1;
+      function tick(now){
+        if(!canvas.isConnected)return;
+        const ms=now-start;
+        let index=0;
+        for(const [at,pose] of beats)if(ms>=at)index=pose;
+        if(index!==last){
+          const [sx,sy,cx,top]=poses[index];
+          const scale=1.04;
+          const y=[15,7,16,24][index];
+          g.clearRect(0,0,canvas.width,canvas.height);
+          g.drawImage(sheet,sx,sy,627,627,Math.round(289-cx*scale),Math.round(y-top*scale),652,652);
+          last=index;
+        }
+        if(ms<beats[beats.length-1][0])requestAnimationFrame(tick);
+      }
+      host.prepend(canvas);
+      tick(start);
+    }).catch(()=>{sheet=null;});
+  };
 })();

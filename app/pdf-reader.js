@@ -11,9 +11,9 @@ const pdfReader=(()=>{
     const host=leaf.closest('.journal'), tools=host.querySelector('.read-tools');
     const find=key=>tools.querySelector('[data-view='+key+']');
     const wide=()=>document.documentElement.classList.contains('computer');
-    let flow=!!saved.flow,split=saved.split??!wide(),zoom=1,whole=wide()&&!flow;
+    let flow=!!saved.flow,split=saved.split??!wide(),zoom=Math.min(5,Math.max(.02,+saved.zoom||1)),whole=saved.whole??(wide()&&!flow);
     let number=saved.number,side=saved.side||0,closed=false,slots=[],pinch,swipe,backwardTarget;
-    let frame,saveTimer,dirty=false,refreshTimer,zooming=false,viewAnchor;
+    let prefetch,frame,saveTimer,dirty=false,refreshTimer,zooming=false,viewAnchor;
     const live=new Set(),sizes=new Map(),pending=new Set();
     const ratio=page=>{const v=page.getViewport({scale:1});return v.width/v.height;};
     const guessed=ratio(initial);
@@ -23,12 +23,71 @@ const pdfReader=(()=>{
     area.className='paper-stack';
     leaf.classList.add('pdf-window');
     leaf.replaceChildren(area);
-    const state=()=>({number,side,flow,split});
+    const marks=new Set((Array.isArray(saved.marks)?saved.marks:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=doc.numPages));
+    const state=()=>({number,side,flow,split,zoom,whole,marks:[...marks]});
+    const heading=host.querySelector('.reading-name');
+    const nav=document.createElement('div');
+    nav.className='book-nav';
+    nav.innerHTML='<button type="button" data-index>目录</button><button type="button" data-mark aria-label="本页书签">☆</button>';
+    heading.prepend(nav);
+    const star=nav.querySelector('[data-mark]');
+    const outline=document.createElement('div');
+    outline.className='book-index';outline.hidden=true;
+    host.querySelector('.pages').append(outline);
+    let outlinePromise;
+    function updateMark(){
+      star.textContent=marks.has(number)?'★':'☆';
+      star.setAttribute('aria-pressed',String(marks.has(number)));
+      host.style.setProperty('--read-progress',number/doc.numPages*100+'%');
+    }
+    star.onclick=e=>{
+      e.stopPropagation();if(marks.has(number))marks.delete(number);else marks.add(number);
+      dirty=true;flush();updateMark();
+      if(!outline.hidden)showIndex();
+    };
+    async function showIndex(){
+      outline.hidden=false;
+      outline.innerHTML='<button type="button" class="book-hide">收起 ×</button><b>我的书签</b>';
+      outline.firstChild.onclick=()=>{outline.hidden=true;};
+      const append=(title,fn)=>{
+        const b=document.createElement('button');b.type='button';b.textContent=title;
+        b.onclick=()=>{outline.hidden=true;fn();};outline.append(b);
+      };
+      if(!marks.size)outline.append('点书名旁的星号，记下当前页。');
+      for(const n of [...marks].sort((a,b)=>a-b))append('第 '+n+' 页',()=>jump(n));
+      const h=document.createElement('b');h.textContent='目录';outline.append(h);
+      const rows=await (outlinePromise ||= doc.getOutline().catch(()=>null));
+      if(closed||!h.isConnected)return;
+      if(!rows?.length)outline.append('这本书没有内置目录，可在底部输入页码。');
+      function add(rows,depth){
+        for(const row of rows||[]){
+          if(row.dest)append('　'.repeat(Math.min(depth,3))+row.title,async()=>{
+            try{
+              const dest=typeof row.dest==='string'?await doc.getDestination(row.dest):row.dest;
+              const n=Number.isInteger(dest[0])?dest[0]:await doc.getPageIndex(dest[0]);
+              if(!closed&&n>=0&&n<doc.numPages)jump(n+1);
+            }catch{if(!closed)notify('这一节暂时无法定位。');}
+          });
+          add(row.items,depth+1);
+        }
+      }
+      add(rows,0);
+    }
+    nav.firstChild.onclick=e=>{e.stopPropagation();if(outline.hidden)showIndex();else outline.hidden=true;};
+    let down;
+    leaf.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null;});
+    leaf.addEventListener('click',e=>{
+      if(!down||pinch||e.target.closest('button')||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
+      const r=leaf.getBoundingClientRect();
+      if(Math.abs(e.clientX-r.left-r.width/2)>r.width*.25)return;
+      outline.hidden=true;host.classList.toggle('quiet-page');
+    });
     function flush(){
       if(!dirty) return;
       dirty=false;clearTimeout(saveTimer);save(state());
     }
     function display(delayed=false){
+      updateMark();
       const two=halves(number);
       if(!two) side=0;
       host.querySelector('#number').textContent=number+' / '+doc.numPages+(two?(side?' · 右':' · 左'):'');
@@ -48,7 +107,7 @@ const pdfReader=(()=>{
     }
     function dispose(s){
       live.delete(s);
-      s.task?.cancel();s.task=null;
+      s.revision=(s.revision||0)+1;s.task?.cancel();s.task=null;
       const canvas=s.el.firstElementChild;
       if(canvas?.tagName==='CANVAS') canvas.width=canvas.height=0;
       s.el.replaceChildren();s.pixels=0;
@@ -150,11 +209,12 @@ const pdfReader=(()=>{
       const pixels=Math.floor(Math.min(w*Math.max(2,devicePixelRatio||1),3200,4096*w/Math.max(1,h),Math.sqrt(3500000*w/Math.max(1,h))));
       if(!pixels||s.pixels===pixels) return;
       s.pixels=pixels;
+      const revision=s.revision=(s.revision||0)+1;
       s.task?.cancel();
       live.add(s);
       try {
         const page=await doc.getPage(s.n);
-        if(closed||!live.has(s)||s.pixels!==pixels) return;
+        if(closed||s.revision!==revision||!live.has(s)||s.pixels!==pixels) return;
         s.page=page;
         const base=page.getViewport({scale:1});
         const scale=pixels*(halves(s.n)?2:1)/base.width;
@@ -167,8 +227,11 @@ const pdfReader=(()=>{
         s.el.replaceChildren(canvas);
         s.task=null;
       } catch(e) {
-        if(!closed&&live.has(s)&&s.pixels===pixels&&e.name!=='RenderingCancelledException'){
-          s.el.textContent='第 '+s.n+' 页暂时无法显示';
+        if(!closed&&s.revision===revision&&live.has(s)&&s.pixels===pixels&&e.name!=='RenderingCancelledException'){
+          const retry=document.createElement('button');
+          retry.textContent='第 '+s.n+' 页未能显示 · 点此重试';
+          retry.onclick=()=>{s.pixels=0;retry.disabled=true;paint(s);};
+          s.el.replaceChildren(retry);
         }
       }
     }
@@ -188,7 +251,11 @@ const pdfReader=(()=>{
       if(end+1<slots.length) want.add(slots[end+1]);
       if(top>0) want.add(slots[top-1]);
       live.forEach(s=>{if(!want.has(s)) dispose(s);});
-      want.forEach(paint);
+      // Render the page in view first, then spend spare time on its neighbours.
+      paint(active);
+      for(let i=top;i<=end;i++)if(slots[i]!==active)paint(slots[i]);
+      clearTimeout(prefetch);
+      prefetch=setTimeout(()=>{if(!closed)want.forEach(paint);},160);
     }
     function schedule(){
       cancelAnimationFrame(frame);
@@ -229,7 +296,7 @@ const pdfReader=(()=>{
       const min=minZoom();
       zoom=Math.min(5,Math.max(min,level));
       whole=wide()&&!flow&&zoom===min&&min<1;
-      zooming=true;size();
+      zooming=true;size();display(true);
       leaf.scrollLeft=area.offsetLeft+point.u*area.clientWidth-x;
       leaf.scrollTop=point.item.el.offsetTop+point.v*point.item.el.offsetHeight-y;
       clearTimeout(refreshTimer);
@@ -299,7 +366,7 @@ const pdfReader=(()=>{
     window.addEventListener('pagehide',flush);
     build();
     return {turn,jump,close(){
-      flush();closed=true;
+      flush();closed=true;clearTimeout(prefetch);
       observer.disconnect();cancelAnimationFrame(frame);clearTimeout(refreshTimer);
       window.removeEventListener('pagehide',flush);
       document.removeEventListener('visibilitychange',flush);

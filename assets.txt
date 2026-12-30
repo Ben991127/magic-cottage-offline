@@ -13,7 +13,9 @@ assets/visitors/elmsley.png
 assets/visitors/friends.png
 assets/visitors/garden.png
 assets/visitors/interiors.png
+assets/visitors/juan-salute.png
 assets/visitors/masters.png
+assets/visitors/mnemonica.png
 assets/visitors/night.png
 assets/visitors/sky.svg
 assets/visitors/study.png
@@ -78,11 +80,15 @@ sound-bank.js
 spain.css
 spain.js
 stories.js
+tales.js
 timeline.css
 timeline.js
 trick-table.js
+vendor/LICENSE_OPENJPEG.txt
+vendor/LICENSE_PDFJS_OPENJPEG.txt
 vendor/jszip-LICENSE.txt
 vendor/jszip.min.js
+vendor/openjpeg.js
 vendor/pdf.js
 vendor/pdf.worker.js
 vendor/pdfjs-LICENSE.txt

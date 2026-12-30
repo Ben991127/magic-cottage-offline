@@ -50,20 +50,15 @@
 @media(max-height:690px){
   .v-closeup .v-answers.v-pick{--dial-height:37px;--spacing:3px}
 }
-.v-memories [data-replay]{background:#fff2c9;color:#532914;padding:5px 12px;font-size:14px;font-weight:bold;
- border:2px solid #ad633e;box-shadow:0 2px #7f492d;border-radius:4px;margin:1px 0 5px}
-.v-memories [data-replay]:active{transform:translateY(2px);box-shadow:none}
 .ju-touch{position:absolute;top:1%;height:98%;pointer-events:auto;border:0;box-shadow:none;
  background:transparent;padding:0;cursor:pointer;touch-action:manipulation;border-radius:6px}
 .ju-touch:is(:hover,:focus-visible){outline:2px solid #ffd777;outline-offset:-2px;background:#ffdf610f}
 .ju-touch.ju-push{touch-action:none;cursor:grab}
 .ju-touch.ju-push:active{cursor:grabbing}
 .ju-touch.ju-brake{cursor:not-allowed}
-.vp-scene .ju-bow,.vp-scene .as-lady{position:absolute;display:block;pointer-events:none}
-.vp-scene .ju-bow{bottom:144%;left:40%;width:36%;transform:rotate(-39deg)}
+.vp-scene .as-lady{position:absolute;display:block;pointer-events:none}
 .vp-scene .as-lady{bottom:125%;left:3%;width:17%;transform:rotate(-15deg)}
 .vp-scene .as-lady svg{aspect-ratio:21/30}
-.vp-scene .ju-bow svg{aspect-ratio:66/8}
 .ju-send{transform:translateX(53px)}
 .ju-n{opacity:0}
 @media(prefers-reduced-motion:no-preference){
@@ -74,13 +69,18 @@
  .ju-stopped{animation:ju-skid .87s steps(14) both}
  .ju-send{animation:ju-deal var(--ju-time) steps(7) var(--ju-when) both}
  .ju-n{animation:ju-step var(--ju-time) steps(1) var(--ju-when) both}
- .ju-bow{animation:ju-play .5s steps(7) 4 alternate both}
 }
 @keyframes ju-shuffle{0%,35%{transform:translate(var(--ju-shift),var(--ju-lift)) rotate(6deg)}55%{transform:translate(calc(var(--ju-shift)*.65),0)}70%{transform:translate(var(--ju-shift),-3px)}100%{transform:none}}
 @keyframes ju-skid{0%{transform:translateX(var(--start))}72%{transform:translateX(0)}80%{transform:rotate(6deg) translate(-2px,-2px)}100%{transform:none}}
 @keyframes ju-deal{0%{transform:none}53%{transform:translate(29px,-7px) rotate(12deg)}100%{transform:translateX(53px)}}
 @keyframes ju-step{from{opacity:1}to{opacity:0}}
-@keyframes ju-play{from{transform:translate(-35%,70%) rotate(-39deg)}to{transform:translate(39%,-65%) rotate(-39deg)}}
 @keyframes as-collect{from{transform:translate(var(--from),0)}to{transform:none}}
 @keyframes as-fan{from{transform:translate(var(--from),0) scaleX(.6)}to{transform:none}}
 @keyframes as-peek{from{transform:translate(50%,35%) rotate(25deg);opacity:0}42%{opacity:1}75%{transform:translate(-6%,-12%) rotate(-23deg)}to{transform:rotate(-15deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .knife-fall{animation:knife-fall .58s cubic-bezier(.32,.1,.6,1) var(--delay) both}
+ @keyframes knife-fall{0%{opacity:0;transform:translateY(-50px)}60%{opacity:1;transform:translateY(1px)}78%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+}
+
+.vc-actor .juan-finale{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vc-actor .juan-finale+.v-cel{visibility:hidden}

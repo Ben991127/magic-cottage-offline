@@ -9,11 +9,7 @@ window.Mnemonica = (() => {
     '♠4 ♥7 ♦4 ♣A ♣9 ♠J ♦Q ♣7 ♠Q ♦10 ♣6 ♥A ♦9'
   ].join(' ').split(' ');
   const ids = deck.map((_, i) => i);
-  const names = {
-    study:'顺序背诵', map:'熟练度', card:'看位置选牌', number:'看牌选位置',
-    neighbor:'前后邻牌', mix:'随机混合', speed:'闪电挑战', wrong:'错题复习',
-    due:'到期复习', quiz:'Juan 的抽考'
-  };
+  const quizTitle='Juan 的抽考';
   const rand = n => Math.floor(Math.random()*n);
   function shuffle(items) {
     const list = items.slice();
@@ -34,13 +30,14 @@ window.Mnemonica = (() => {
     let raw;
     try { raw=JSON.parse(localStorage.getItem(key)); }
     catch { storageError=true; if(data) return; }
+    // Retain previous range, length and best score when updating a v1 save.
     data={
       best:count(raw?.best), start:position(raw?.start), end:position(raw?.end ?? 51),
       cursor:position(raw?.cursor), length:[5,10,52].includes(raw?.length)?raw.length:10,
       cards:ids.map(i=>{
         const c=raw?.cards?.[i];
         return {seen:!!c?.seen, hit:count(c?.hit), miss:count(c?.miss),
-          streak:count(c?.streak), last:count(c?.last)};
+          streak:count(c?.streak), last:count(c?.last), revealed:count(c?.revealed)};
       })
     };
     if(data.start>data.end) [data.start,data.end]=[0,51];
@@ -49,23 +46,24 @@ window.Mnemonica = (() => {
     try { localStorage.setItem(key,JSON.stringify(data)); storageError=false; }
     catch { storageError=true; }
   }
+  // Revealing a card counts toward the whole deck but does not change Juan's quiz record.
   const practiced = c => c.hit+c.miss>0;
+  const learned = c => c.seen || practiced(c);
   const missed = c => practiced(c) && !c.streak;
   const interval = c => [1,1,3,7,14][Math.min(4,c.streak)];
   const due = (c,date) => practiced(c) && c.last+interval(c)<=date;
   function summary() {
     if(!box && !storageError) load();
-    const all=data.cards, date=day(), done=all.filter(practiced).length;
+    const all=data.cards, date=day(), done=all.filter(learned).length;
     return {
       practiced:done, mastered:done===52, seen:all.filter(c=>c.seen).length,
       correct:all.reduce((sum,c)=>sum+c.hit,0), total:all.reduce((sum,c)=>sum+c.hit+c.miss,0),
       wrong:all.filter(missed).length, due:all.filter(c=>due(c,date)).length,
-      today:all.filter(c=>c.last===date).length, best:data.best
+      today:all.filter(c=>c.last===date||c.revealed===date).length, best:data.best
     };
   }
 
-  let box, mode, guest, quiz, allowQuiz, onDone, lastFocus, round, result, timer, advance, hidden;
-  const range = () => ids.slice(data.start,data.end+1);
+  let box, mode, onDone, lastFocus, round, result;
   const label = i => '第 '+(i+1)+' 张';
   const color = i => '♥♦'.includes(deck[i][0]) ? 'mn-red' : 'mn-black';
   const mark = i => '<span class="mn-mark '+color(i)+'">'+deck[i]+'</span>';
@@ -80,149 +78,201 @@ window.Mnemonica = (() => {
     return '<button type="button" class="'+cls+'" data-mn="'+action+'" '+extra+'>'+title+'</button>';
   }
   function line(words) {
-    const face=guest?'<span class="mn-face" data-visitor-art="juan"></span>':'';
-    return '<div class="mn-line">'+face+'<div><b>'+(guest?'Juan Tamariz':'莫妮卡牌序机')+
+    return '<div class="mn-line"><span class="mn-face" data-visitor-art="juan"></span><div><b>Juan Tamariz'+
       '</b><p>'+words+'</p></div></div>';
   }
   function render(title,html) {
-    const exit = quiz||mode==='menu';
+    interrupt();
     box.innerHTML='<div class="mn-head">'+button('back','‹ 返回','mn-back')+
-      '<h2 id="mn-title">'+title+'</h2>'+(exit?'<span></span>':button('close','×','mn-close','aria-label="关闭牌序机"'))+
+      '<h2 id="mn-title">'+title+'</h2>'+
       '</div><div tabindex="-1" class="mn-body">'+(storageError?'<p role="alert">本机存储不可用，本次进度只能临时保留。</p>':'')+html+'</div>';
     window.Visitors?.portraits?.(box);
     box.querySelector('.mn-body').focus({preventScroll:true});
   }
-  function drawMenu() {
-    stopClock();
-    mode='menu';
-    const s=summary(), n=range().length, amount=Math.min(n,data.length);
-    const preset = (a,b,text) => button('range',text,'mn-chip',
-      'data-a="'+a+'" data-b="'+b+'" aria-pressed="'+(data.start===a&&data.end===b)+'"');
-    const select = (k,l) => '<select data-range="'+k+'" aria-label="'+l+'">'+ids.map(i=>
-      '<option value="'+(i+1)+'" '+(i===data[k]?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select>';
-    const modeKey=(id,note,disabled=false)=>button(id,names[id]+'<small>'+note+'</small>','mn-mode',disabled?'disabled':'');
-    const stats='<div class="mn-display"><div><small>JUAN TAMARIZ · MNEMONICA</small>'+
-      '<strong>已练 '+s.practiced+' <small>/ 52 张</small></strong>'+
-      '<div class="mn-meter"><i style="width:'+100*s.practiced/52+'%"></i></div>'+
-      '今日 '+s.today+' 张 · '+(s.total?'正确率 '+Math.round(s.correct/s.total*100)+'%':'先记第一张')+
-      '</div>'+(guest?'<span class="mn-face" data-visitor-art="'+guest+'"></span>':'<div class="mn-stack">'+card(0)+'</div>')+'</div>';
-    render('Juan 的牌序机',stats+(allowQuiz?button('askJuan','请 Juan 抽考 · 3–5 题','mn-go'):'')+
-      '<div class="mn-row"><b>练习范围</b><div class="mn-range">'+select('start','起始牌位')+
-      ' 至 '+select('end','结束牌位')+'</div></div><div class="mn-presets">'+preset(0,51,'全部')+
-      [0,13,26,39].map(a=>preset(a,a+12,(a+1)+'–'+(a+13))).join('')+'</div>'+
-      '<div class="mn-grid">'+modeKey('study','顺着看 · 翻面记')+modeKey('map','52 张牌一览')+'</div>'+
-      '<div class="mn-row"><b>每轮题数</b><div class="mn-count">'+[5,10,52].map(size=>
-        button('size',size===52?'全部':size+' 题','mn-chip','data-n="'+size+'" aria-pressed="'+(size===data.length)+'"')).join('')+'</div></div>'+
-      '<div class="mn-grid">'+modeKey('card','位置 → 牌面')+modeKey('number','牌面 → 位置')+
-      modeKey('neighbor',n===1?'请选至少两张':'上一张或下一张',n===1)+modeKey('mix','本轮 '+amount+' 题')+
-      '</div>'+button('speed','闪电挑战 · 60 秒'+(s.best?'　最佳 '+s.best+' 题':''),'mn-go')+
-      '<div class="mn-row"><b>整副牌复习</b><small>跨天自动安排</small></div>'+
-      '<div class="mn-grid">'+modeKey('wrong',s.wrong+' 张答错过',!s.wrong)+modeKey('due',s.due+' 张待复习',!s.due)+'</div>');
+  const cabinetModes={
+    recall:['回忆','自己回忆'],near:['邻牌','前一张和后一张'],
+    reverse:['报位','看牌说位置'],all:['全副','整副牌序']
+  };
+  let cabinetMode='recall', opened=new Set(), spinFrame=0, spinEnd=0;
+  function changeMode(key){
+    opened.clear();
+    if(key==='all'){
+      mode='all';
+      return render('整副牌序','<div class="mc-map">'+ids.map(j=>
+        button('jump','<small>'+(j+1)+'</small>'+mark(j),'','data-index="'+j+'" aria-pressed="'+(data.cursor===j)+'"')
+      ).join('')+'</div>');
+    }
+    cabinetMode=key;
+    cabinet();
   }
-  function drawStudy(index) {
-    mode='study';
-    const i=data.cursor=Math.max(data.start,Math.min(data.end,index));
-    if(!hidden) data.cards[i].seen=true;
-    save();
-    render(names.study,'<div class="mn-row"><b>第 '+(data.start+1)+'–'+(data.end+1)+' 张</b>'+
-      button('hide',hidden?'显示牌面':'盖住牌面','mn-chip')+'</div>'+
-      '<div class="mn-felt"><h3>'+label(i)+'</h3>'+
-      button('hide',card(i,hidden),'mn-flip','aria-label="'+(hidden?'翻开牌面':'盖住牌面')+'"')+
-      '<p>'+(hidden?'想好后，点牌翻开':deck[i])+'</p></div>'+
-      '<div class="mn-grid">'+button('prev','‹ 上一张','',i===data.start?'disabled':'')+
-      button('nextCard',i===data.end?'从头再背':'下一张 ›')+'</div>'+
-      button('mix','考考自己','mn-go')+'<p class="mn-hint">左右键翻页，空格翻牌。答题后才计入已练张数。</p>');
+  // The handle and stem share a pivot. The stem foreshortens as it passes
+  // the player and the ball travels from the upper stop to the lower one.
+  function handle(){
+    return button('lever',
+      '<svg aria-hidden="true" viewBox="0 0 92 300">'+
+      '<path d="M0 118H37V182H0Z" fill="#421709"/><path d="M0 123H37V177H0Z" fill="#ad480d"/>'+
+      '<path d="M0 129H29V153H0Z" fill="#eb9124"/><path d="M0 129H34V136H0Z" fill="#ffdb6b"/>'+
+      '<circle cx="43" cy="150" r="36" fill="#48140b"/><circle cx="43" cy="150" r="30" fill="#d87c19"/>'+
+      '<circle cx="43" cy="150" r="23" fill="#5a230e" stroke="#ffdb67" stroke-width="5"/>'+
+      '<g class="mc-arm"><path d="M28 152V34H58V152Z" fill="#381113"/>'+
+      '<path d="M33 150V34H53V150Z" fill="#bd520c"/><path d="M34 150V34H47V150Z" fill="#f69d1d"/>'+
+      '<path d="M36 150V34H41V150Z" fill="#fff29a"/></g>'+
+      '<g class="mc-ball"><path d="M24 13H62V19H73V30H79V59H73V69H63V76H23V69H13V59H7V30H13V19H24Z" fill="#36100b"/>'+
+      '<path d="M26 19H60V24H68V32H73V56H68V64H59V70H26V64H18V56H13V32H18V24H26Z" fill="#951016"/>'+
+      '<path d="M26 19H60V25H67V45H62V55H51V61H23V55H14V32H19V25H26Z" fill="#f13523"/>'+
+      '<path d="M23 29H28V24H53V29H63V37H51V45H30V50H19V34H23Z" fill="#ff7d41"/>'+
+      '<path d="M28 30H42V38H35V43H24V34H28Z" fill="#fff5b0"/>'+
+      '<path d="M49 63H60V58H66V63H61V67H49Z" fill="#ff6125"/></g></svg>',
+      'mc-lever','aria-label="拉杆，随机换牌"');
   }
-  function drawMap() {
-    mode='map';
-    const s=summary();
-    const level=c=>missed(c)?'miss':c.streak>=3?'known':practiced(c)?'hit':'new';
-    render('52 张牌 · 熟练度','<p>已练 '+s.practiced+' 张 · '+s.wrong+' 张需纠错 · '+s.due+' 张到期</p>'+
-      '<div class="mn-legend"><span class="mn-new">未练</span><span class="mn-miss">上次答错</span>'+
-      '<span class="mn-hit">答对</span><span class="mn-known">连对 3 次</span></div>'+
-      '<div class="mn-map">'+ids.map(i=>button('pick','<small>'+(i+1)+'</small>'+mark(i),
-        'mn-'+level(data.cards[i]),'data-i="'+i+'"')).join('')+'</div>'+
-      '<p class="mn-hint">点一张牌看记录。连对越多，下次复习间隔越长。</p>');
+  function reels(i){
+    const flip=(id,title,content)=>button('uncover',content,'mc-flip','data-flip="'+id+'" aria-label="'+title+'"');
+    function tile(index,id,caption){
+      if(index<0||index>=52)return '<div class="mc-blank" aria-label="没有'+caption+'">—</div>';
+      if(cabinetMode==='near'&&id==='mid')return card(index);
+      const up=opened.has(id);
+      return flip(id,caption+(up?'，'+deck[index]:'，翻开'),card(index,!up));
+    }
+    if(cabinetMode==='near')return tile(i-1,'before','前一张')+tile(i,'mid')+tile(i+1,'after','后一张');
+    const reverse=cabinetMode==='reverse', visible=!reverse||opened.has('num');
+    const value=visible?String(i+1).padStart(2,'0'):'??';
+    const numbers='<span class="mc-digits"><span>'+value[0]+'</span><span>'+value[1]+'</span></span>';
+    return reverse?card(i)+flip('num',visible?label(i):'揭晓牌位',numbers):
+      '<div class="mc-position" aria-label="'+label(i)+'">'+numbers+'</div>'+tile(i,'mid','牌面');
   }
-  function drawRecord(i) {
-    mode='record';
-    const c=data.cards[i], days=c.last+interval(c)-day();
-    render('单牌记录','<div class="mn-felt"><h3>'+label(i)+'</h3>'+card(i)+'<p>'+deck[i]+'</p></div>'+
-      '<p>答对 '+c.hit+' 次 · 答错 '+c.miss+' 次 · 连对 '+c.streak+' 次</p>'+
-      '<p>'+(practiced(c)?days<=0?'今天该复习了。':days+' 天后复习。':'这张牌还没练过。')+'</p>'+
-      button('map','返回熟练度','mn-go'));
+  function cabinet(){
+    interrupt();
+    mode='cabinet';
+    const i=data.cursor;
+    box.classList.add('mc-machine');
+    box.innerHTML='<div tabindex="-1" class="mn-body"><div class="mc-case">'+
+      '<img class="mc-shell" src="assets/visitors/mnemonica.png" alt="" draggable="false">'+
+      '<h2 id="mn-title">莫妮卡牌序机</h2>'+
+      button('back','×','mc-out','aria-label="关闭牌序机"')+
+      '<div class="mc-reels" data-side="'+cabinetMode+'" aria-live="polite">'+reels(i)+'</div>'+
+      '<div class="mc-keys" role="group" aria-label="练习模式">'+Object.entries(cabinetModes).map(([id,[text,name]])=>
+        button('mode',text,'','aria-label="'+name+'" data-mode="'+id+'" aria-pressed="'+(id===cabinetMode)+'"')
+      ).join('')+'</div>'+
+      button('backOne','◀','mc-step mc-prev','aria-label="上一张"')+button('forward','▶','mc-step mc-next','aria-label="下一张"')+
+      handle()+'</div>'+
+      (storageError?'<p role="alert">存储不可用，本次进度仅临时保留。</p>':'')+'</div>';
+    box.querySelector('.mn-body').focus({preventScroll:true});
+    bindHandle(box.querySelector('.mc-lever'));
   }
-
-  // The target index always denotes the card being recalled, even for a neighbor question.
-  function choosePool(id) {
+  function interrupt(){
+    cancelAnimationFrame(spinFrame);
+    clearTimeout(spinEnd);
+    spinFrame=spinEnd=0;
+    box.classList.remove('mc-machine','mc-spinning');
+  }
+  function bindHandle(lever){
+    let pointer=null,y=0,drop=0,travel=1;
+    const arm=lever.querySelector('.mc-arm'), ball=lever.querySelector('.mc-ball');
+    function pose(t){
+      arm.setAttribute('transform','translate(0 150) scale(1 '+(1-2*t)+') translate(0 -150)');
+      ball.setAttribute('transform','translate(0 '+(210*t)+')');
+    }
+    function cancel(e){
+      if(pointer!==e.pointerId)return;
+      pointer=null;drop=0;pose(0);
+    }
+    lever.onpointerdown=e=>{
+      if(spinEnd||pointer!==null||e.button!==0||!e.isPrimary)return;
+      pointer=e.pointerId;y=e.clientY;
+      travel=lever.getBoundingClientRect().height*.7;
+      lever.setPointerCapture(pointer);
+    };
+    lever.onpointermove=e=>{
+      if(pointer!==e.pointerId)return;
+      drop=Math.min(1,Math.max(0,(e.clientY-y)/travel));
+      pose(drop);
+    };
+    lever.onpointercancel=lever.onlostpointercapture=cancel;
+    lever.onpointerup=e=>{
+      if(pointer!==e.pointerId)return;
+      const dy=e.clientY-y;
+      if(dy< -9)return cancel(e);
+      pointer=null;
+      spin(Math.max(drop,Math.min(1,dy/travel)),pose);
+    };
+    // A touch pull may not synthesize a click. Pointer-up handles it directly,
+    // leaving click for keyboard, assistive technology and legacy browsers.
+    lever.onclick=e=>{
+      if(e.detail===0||!window.PointerEvent)spin(0,pose);
+    };
+  }
+  function spin(drop,pose){
+    if(spinEnd)return;
+    const next=(data.cursor+1+rand(51))%52;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start=performance.now();
+    const display=box.querySelector('.mc-reels');
+    box.classList.add('mc-spinning');
+    if(!reduced){
+      opened.clear();
+      display.innerHTML=reels(next)+'<div class="mc-rush" aria-hidden="true">'+[0,1,2].map(j=>'<div class="mc-roller" aria-hidden="true"><span>'+
+        Array.from({length:9},(_,k)=>'5731086249'[(next+k+j*3)%10]).join('<br>')+'</span></div>').join('')+'</div>';
+      display.inert=true;
+    }
+    house.play('tap',{speed:.76,volume:.3});
+    function tick(now){
+      const ms=Math.max(0,now-start);
+      const pull=ms<135?drop+(1-drop)*Math.sin(ms/135*Math.PI/2):
+        (1+Math.cos(Math.PI*Math.min(1,(ms-135)/325)))/2;
+      pose(pull);
+      if(ms<460)spinFrame=requestAnimationFrame(tick);
+    }
+    // A busy WebView can miss the last painted frame. Commit on a timer so
+    // the lever and keys unlock even when rendering is throttled.
+    if(!reduced)spinFrame=requestAnimationFrame(tick);
+    spinEnd=setTimeout(()=>{
+      house.play('tap',{speed:1.17,volume:.22});
+      move(next-data.cursor);
+      box.querySelector('.mc-lever').focus({preventScroll:true});
+    },reduced?90:565);
+  }
+  function move(delta){
+    data.cursor=(data.cursor+delta+52)%52;save();opened.clear();cabinet();
+  }
+  function startQuiz() {
     const date=day(), all=data.cards;
     const errors=ids.filter(i=>missed(all[i])), review=ids.filter(i=>due(all[i],date));
-    if(id==='wrong') return shuffle(errors);
-    if(id==='due') return shuffle(review);
-    if(id==='quiz') {
-      const learned=ids.filter(i=>all[i].seen||practiced(all[i]));
-      const eligible=[...new Set([...shuffle(errors),...shuffle(review),...shuffle(learned)])];
-      // New visitors have no history yet. Start with the first thirteen cards.
-      if(eligible.length<3) {
-        for(const i of shuffle(ids.slice(0,13))) if(!eligible.includes(i)) eligible.push(i);
-      }
-      return eligible.slice(0,3+rand(3));
+    const known=ids.filter(i=>learned(all[i]));
+    const eligible=[...new Set([...shuffle(errors),...shuffle(review),...shuffle(known)])];
+    // New visitors have no history yet. Start with the first thirteen cards.
+    if(eligible.length<5) {
+      for(const i of shuffle(ids.slice(0,13))) if(!eligible.includes(i)) eligible.push(i);
     }
-    return shuffle(range()).slice(0,id==='speed'?52:data.length);
-  }
-  function start(id) {
-    const pool=choosePool(id);
-    if(!pool.length) return drawMenu();
-    stopClock();
     mode='play';
-    result=null;
-    const scope=['quiz','wrong','due'].includes(id)?ids:range();
-    round={id,pool,scope,correct:0,total:0,index:0,misses:new Set(),ends:id==='speed'?Date.now()+60000:0};
-    if(round.ends) timer=setInterval(tick,200);
+    round={pool:eligible.slice(0,3+rand(3)),correct:0,total:0,index:0,misses:new Set()};
     ask();
   }
   function ask() {
     const r=round;
-    if(r.index===r.pool.length) {
-      if(!r.ends) return finish();
-      r.pool=shuffle(r.scope);
-      r.index=0;
-    }
+    if(r.index===r.pool.length) return finish();
     const i=r.i=r.pool[r.index++];
-    const neighbors=[i-1,i+1].filter(n=>r.scope.includes(n));
+    const neighbor=[i-1,i+1].find(n=>data.cards[n]?.seen);
     const types=['card','number'];
-    if(neighbors.length && (!quiz || neighbors.some(n=>data.cards[n].seen))) types.push('neighbor');
-    const type=types.includes(r.id)?r.id:types[rand(types.length)];
-    const anchor=type==='neighbor'?(quiz?neighbors.find(n=>data.cards[n].seen):neighbors[rand(neighbors.length)]):i;
+    if(neighbor!==undefined) types.push('neighbor');
+    const type=types[rand(types.length)];
+    const anchor=type==='neighbor'?neighbor:i;
     const numeric=type==='number';
     const prompt=type==='card'?'这个位置是哪张牌？':numeric?'这张牌排在第几？':
       '这张牌的'+(anchor<i?'下一张':'上一张')+'是？';
-    const others=(r.scope.length<4?ids:r.scope).filter(n=>n!==i);
-    r.options=shuffle([i,...shuffle(others).slice(0,3)]);
+    const others=ids.filter(n=>n!==i);
+    r.options=shuffle([i,...shuffle(others).slice(0,2)]);
     r.answered=false;
-    const seconds=Math.max(0,Math.ceil((r.ends-Date.now())/1000));
-    render(names[r.id],'<div class="mn-row"><b>'+(r.ends?'<span data-clock>'+seconds+' 秒</span>':
-      '第 '+r.index+' / '+r.pool.length+' 题')+'</b><span data-score>答对 '+r.correct+' 题</span></div>'+
-      (quiz?line(r.index===r.pool.length?'最后一张，这回我保证！':
-        ['嘘，别让机器给你打暗号。','别看我的帽子，它也不会！','我没藏牌。问兔子去！','再来一张，就一张。'][r.total]):'')+
+    render(quizTitle,'<div class="mn-row"><b>第 '+r.index+' / '+r.pool.length+' 题</b><span data-score>答对 '+r.correct+' 题</span></div>'+
+      line(r.index===r.pool.length?'最后一张，这回我保证！':
+        ['嘘，别让机器给你打暗号。','别看我的帽子，它也不会！','我没藏牌。问兔子去！','再来一张，就一张。'][r.total])+
       '<div class="mn-felt"><h3>'+prompt+'</h3>'+(type==='card'?'<strong class="mn-number">'+label(i)+'</strong>':card(anchor))+
       '</div><div class="mn-grid mn-options">'+r.options.map((n,j)=>
         button('answer','<small>'+(j+1)+'</small>'+(numeric?label(n):mark(n)),'','data-option="'+j+'"')).join('')+'</div>'+
-      '<div class="mn-feedback" role="status">'+(r.ends?'选好自动换题':'点选答案，或按数字键 1–4')+'</div>');
-  }
-  function tick() {
-    const left=Math.ceil((round.ends-Date.now())/1000);
-    if(left<=0) return finish();
-    box.querySelector('[data-clock]').textContent=left+' 秒';
-  }
-  function stopClock() {
-    clearInterval(timer);
-    clearTimeout(advance);
+      '<div class="mn-feedback" role="status">点选答案，或按对应数字键</div>');
   }
   function answer(j) {
     const r=round;
     if(r.answered || mode!=='play') return;
-    if(r.ends && Date.now()>=r.ends) return finish();
     r.answered=true;
     const c=data.cards[r.i], ok=r.options[j]===r.i;
     r.total++;
@@ -230,7 +280,6 @@ window.Mnemonica = (() => {
     else { c.miss++; c.streak=0; r.misses.add(r.i); }
     c.last=day();
     c.seen=true;
-    if(r.ends) data.best=Math.max(data.best,r.correct);
     save();
     box.querySelector('[data-score]').textContent='答对 '+r.correct+' 题';
     box.querySelectorAll('[data-option]').forEach((button,n)=>{
@@ -238,41 +287,37 @@ window.Mnemonica = (() => {
       if(r.options[n]===r.i) button.classList.add('mn-right');
       else if(n===j) button.classList.add('mn-bad');
     });
-    const last=!r.ends&&r.total===r.pool.length;
+    const last=r.total===r.pool.length;
     box.querySelector('.mn-feedback').innerHTML='<b>'+(ok?'答对了':'正确答案')+'　'+describe(r.i)+'</b>'+
-      (r.ends?'':button('next',last?'看结果':'下一题 ›','mn-go'));
+      button('next',last?'看结果':'下一题 ›','mn-go');
     if(last) result=score(false);
-    if(r.ends) advance=setTimeout(()=>Date.now()>=r.ends?finish():ask(),ok?400:1050);
-    else box.querySelector('[data-mn="next"]').focus({preventScroll:false});
+    box.querySelector('[data-mn="next"]').focus({preventScroll:false});
   }
   function score(cancelled) {
     const correct=round?.correct||0,total=round?.total||0;
-    return {correct,total,perfect:!cancelled&&total>0&&correct===total,quiz,cancelled};
+    return {correct,total,perfect:!cancelled&&total>0&&correct===total,quiz:!!round,cancelled};
   }
   function finish() {
-    stopClock();
     mode='finish';
     result=score(false);
     const r=round;
-    render(names[r.id],'<div class="mn-felt"><h3>'+(r.ends?'时间到':result.perfect?'全对！':'本轮结束')+'</h3>'+
-      '<strong class="mn-number">'+r.correct+' / '+r.total+'</strong><p>'+(r.ends?'闪电最佳 '+data.best+' 题':'答对题数')+'</p></div>'+
-      (quiz?line(result.perfect?'哎呀，出题的人输啦！下次换你考我。':'这几张牌要跟你交朋友，下回还会来。'):
-        line(result.perfect?(guest?'漂亮！我那把看不见的琴呢？':'全对了！试试反过来背。'):'记住位置，再从牌面反过来想一次。'))+
+    render(quizTitle,'<div class="mn-felt"><h3>'+(result.perfect?'全对！':'本轮结束')+'</h3>'+
+      '<strong class="mn-number">'+r.correct+' / '+r.total+'</strong><p>答对题数</p></div>'+
+      line(result.perfect?'哎呀，出题的人输啦！下次换你考我。':'这几张牌要跟你交朋友，下回还会来。')+
       (r.misses.size?'<div class="mn-misses">'+[...r.misses].map(i=>'<span>'+describe(i)+'</span>').join('')+'</div>':'')+
-      (quiz?button('close','下次见','mn-go'):button('again','再来一轮','mn-go')+button('back','回到牌序机')));
+      button('close','下次见','mn-go'));
   }
 
   function back() {
     if(!box) return false;
-    if(quiz||mode==='menu') close();
-    else if(mode==='record') drawMap();
-    else drawMenu();
+    if(mode==='all')changeMode(cabinetMode);
+    else close();
     return true;
   }
-  function close(askJuan=false) {
+  function close() {
     if(!box) return;
-    stopClock();
-    const done=onDone, final={...(result||score(true)),mastered:summary().mastered,askJuan};
+    interrupt();
+    const done=onDone, final={...(result||score(true)),mastered:summary().mastered};
     if(box.open && box.close) box.close();
     box.remove();
     box=null;
@@ -283,32 +328,41 @@ window.Mnemonica = (() => {
     const b=e.target.closest('button[data-mn]');
     if(!b||b.disabled) return;
     const action=b.dataset.mn;
+    if(spinEnd&&!['back','mode'].includes(action))return;
     switch(action) {
-      case 'askJuan':if(allowQuiz)close(true);return;
+      case 'mode':return changeMode(b.dataset.mode);
+      case 'jump':data.cursor=+b.dataset.index;save();return changeMode('recall');
+      case 'uncover':{
+        const k=b.dataset.flip;
+        if(opened.has(k))opened.delete(k);
+        else{
+          opened.add(k);
+          const index=data.cursor+(k==='before'?-1:k==='after'?1:0);
+          data.cards[index].seen=true;
+          data.cards[index].revealed=day();
+          save();
+        }
+        return cabinet();
+      }
+      case 'forward':return move(1);
+      case 'backOne':return move(-1);
       case 'close':return close();
       case 'back':return back();
-      case 'range':data.start=+b.dataset.a; data.end=+b.dataset.b; data.cursor=data.start; save();return drawMenu();
-      case 'size':data.length=+b.dataset.n; save();return drawMenu();
-      case 'map':return drawMap();
-      case 'pick':return drawRecord(+b.dataset.i);
-      case 'study':hidden=false;return drawStudy(data.cursor);
-      case 'hide':hidden=!hidden;return drawStudy(data.cursor);
-      case 'prev':return drawStudy(data.cursor-1);
-      case 'nextCard':return drawStudy(data.cursor===data.end?data.start:data.cursor+1);
       case 'answer':return answer(+b.dataset.option);
       case 'next':return ask();
-      case 'again':return start(round.id);
-      default:if(names[action]) start(action);
     }
   }
   function keys(e) {
     e.stopPropagation();
-    if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select')) return;
+    if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey) return;
     let action;
     if(e.key==='Escape') action='back';
-    else if(mode==='study') action=({ArrowLeft:'prev',ArrowRight:'nextCard',' ':'hide'})[e.key];
+    else if(mode==='cabinet'){
+      action=({ArrowLeft:'backOne',ArrowRight:'forward'})[e.key];
+      if(e.key===' '&&!e.target.closest('button'))action='lever';
+    }
     else if(mode==='play') {
-      if(/^[1-4]$/.test(e.key)) action='answer';
+      if(/^[1-3]$/.test(e.key)) action='answer';
       else if(round.answered && (e.key==='Enter'||e.key===' ')) action='next';
     }
     if(!action) return;
@@ -318,9 +372,6 @@ window.Mnemonica = (() => {
   function open(opts={}) {
     if(box) return;
     if(!storageError) load();
-    quiz=opts.mode==='quiz';
-    allowQuiz=!!opts.allowQuiz;
-    guest=quiz||opts.guest==='juan'?'juan':'';
     lastFocus=document.activeElement;
     onDone=opts.onDone;
     result=round=null;
@@ -330,16 +381,8 @@ window.Mnemonica = (() => {
     box.addEventListener('click',activate);
     box.addEventListener('keydown',keys);
     box.addEventListener('cancel',e=>{ e.preventDefault();back(); });
-    box.addEventListener('change',e=>{
-      const which=e.target.dataset.range;
-      if(!which) return;
-      data[which]=Number(e.target.value)-1;
-      if(data.end<data.start) data[which==='start'?'end':'start']=data[which];
-      data.cursor=data.start;
-      save();drawMenu();
-    });
     document.body.append(box);
-    if(quiz) start('quiz'); else drawMenu();
+    if(opts.mode==='quiz')startQuiz();else changeMode('recall');
     if(box.showModal) box.showModal();
     else box.setAttribute('open','');
     box.querySelector('.mn-body').focus({preventScroll:true});

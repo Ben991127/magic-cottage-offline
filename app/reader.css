@@ -122,3 +122,24 @@ html.computer .reading .page-jump {display:flex;gap:7px;align-items:center;font-
 html.computer .reading .page-jump input {width:66px;height:34px;margin:0;padding:3px;text-align:center}
 html.computer .reading .page-jump span:empty {display:none}
 html.computer .reading .pages>[data-do=forget] {grid-area:3/1/4/-1;justify-self:end;margin-right:18px;font-size:14px}
+/* Pocket index and unobtrusive progress. */
+.pdf-book .pages{position:relative}
+.pdf-book .book-nav{display:inline-flex;align-items:center;gap:5px;margin-right:.7em;vertical-align:middle}
+.pdf-book .book-nav button{background:#e9c28b;border:1px solid #bb854f;border-radius:6px;min-height:29px;min-width:35px;padding:1px 9px;color:#552f20;font-weight:bold}
+.pdf-book .book-nav [data-mark]{font-size:18px}
+.pdf-book .book-nav [aria-pressed=true]{background:#285647;color:#ffce64}
+.pdf-book .book-index{position:absolute;z-index:9;left:5%;top:7%;width:min(360px,90%);max-height:82%;overflow:auto;padding:16px;background:#fff0ce;color:#69391f;border:2px solid #a66331;border-radius:10px;box-shadow:0 7px 28px #42240e77;font-size:14px}
+.pdf-book .book-index b{display:block;color:#2f5341;font-size:16px;margin:6px 0}
+.pdf-book .book-index button{display:block;width:100%;border-bottom:1px dashed #a4774b;text-align:left;padding:9px;color:#542611;white-space:normal}
+.pdf-book .book-index .book-hide{float:right;width:auto;padding:6px}
+.pdf-book .page-turn{background:linear-gradient(to right,#417362 var(--read-progress),#caa36b var(--read-progress)) top/100% 3px no-repeat}
+.pdf-book .pdf-sheet>button{margin:auto;display:block;padding:20px;color:#703c20}
+.pdf-book.quiet-page .reading-name,.pdf-book.quiet-page .read-tools,.pdf-book.quiet-page .page-turn,.pdf-book.quiet-page .warn,.pdf-book.quiet-page .panel-head{display:none!important}
+html.computer .pdf-book.quiet-page .pages{display:flex;flex-direction:column}
+.pdf-book.quiet-page #leaf{flex:1;width:100%;height:100%;min-height:0}
+@media(max-height:580px){.reading.pdf-book .reading-name{display:block;margin-top:0}}
+
+.reading.pdf-book .page-jump{display:flex;align-items:center;gap:3px;font-size:13px;white-space:nowrap}
+.reading.pdf-book .page-jump input{margin:0;width:50px;height:34px;padding:2px;text-align:center;font-size:16px}
+.reading.pdf-book #number{display:none}
+@media(max-width:375px){.reading.pdf-book .page-turn{padding-inline:4px;gap:3px}.reading.pdf-book .page-turn button{padding-inline:6px}}

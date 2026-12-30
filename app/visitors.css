@@ -33,7 +33,7 @@
 .v-ascanio{left:5.3%;bottom:30%;width:40%}
 .v-max{left:59%;bottom:32%;width:28%}
 .v-shadow{left:2%;width:25%;height:18%;top:55%}
-.v-focus{left:63%;top:76%;width:18%;height:12%}
+.v-violin,.v-copper{position:absolute;pointer-events:none;z-index:2}
 .v-machine{left:59%;top:18%;width:37%;height:27%}
 .v-machine i,.v-portrait i,.v-shaker i,.v-stars{color:#fffbc0;font:normal 18px/1 Georgia;text-shadow:0 0 6px #ffbb31,0 1px #b56f23;
   position:absolute;top:7%;left:14%;animation:v-glitter 3.6s steps(6) infinite}
@@ -104,10 +104,12 @@
  font-size:19px;font-weight:900;letter-spacing:.06em;box-shadow:inset 0 -3px #371919}
 .v-journal nav,.v-journal .v-tools{display:flex;gap:5px;padding:11px 14px;flex:none}
 .v-journal nav{border-bottom:2px solid #e7b875;background:#ffdb9c}
-.v-journal nav button,.v-journal .v-tools button,.v-book-action{font-weight:bold;font-size:14px;padding:7px 0;flex:1;border:2px solid #b57039;background:#fff0c4;border-radius:4px;box-shadow:0 2px #935025}
-.v-journal button[aria-pressed=true],.v-book-action{background:#733d2c;color:#ffeba9;border-color:#562615}
+.v-journal nav button,.v-journal .v-tools button{font-weight:bold;font-size:14px;padding:7px 0;flex:1;border:2px solid #b57039;background:#fff0c4;border-radius:4px;box-shadow:0 2px #935025}
+.v-journal button[aria-pressed=true]{background:#733d2c;color:#ffeba9;border-color:#562615}
 .v-journal section{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 14px 15px}
 .v-intro{padding:14px 2px;font-size:15px}
+.v-intro>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.v-intro button{font-size:13px;color:#893c22;border:1px solid #be7534;background:#fff7dd;border-radius:4px;padding:7px 9px}
 .v-journal p{font-size:13px;margin:4px 0 0;color:#704429;line-height:1.65}
 .v-journal button:hover{filter:brightness(1.06)}
 .v-list{display:grid;gap:8px}
@@ -121,15 +123,12 @@
 .v-list strong{font-size:12px;white-space:nowrap;color:#893c22;background:#ffdb83;border:1px solid #be7534;border-radius:4px;padding:6px}
 .v-list .present{background:#266251;color:#fffdd2;border-color:#204f3c}
 .v-journal section .v-tools{padding:12px 0}
-.v-book-action{width:100%;margin:2px 0 12px}
-.v-memories article{padding:12px 0;border-top:1px dashed #b07a44}
 .v-souvenir{display:flex;align-items:end;justify-content:center;aspect-ratio:2.65;
  margin:0 0 15px;padding:0 4% 4%;border:5px solid #fff8da;box-shadow:0 2px 0 #bf8050,0 0 0 2px #8e502e;
  background:linear-gradient(transparent 55%,#39142655),url(assets/visitors/tavern.png) center 6%/100% auto}
 .v-souvenir .v-cel{width:15.5%;flex:none;margin:0 -1%;filter:drop-shadow(1px 2px 1px #36140e77)}
 .v-souvenir .v-cel:nth-child(5){width:12%}
 .v-souvenir .v-cel:nth-child(4){width:9%;margin:0 -1.8% -2%;z-index:1}
-.v-memories time{float:right;font-size:12px;line-height:2}
 .v-options{padding:14px 0}
 .v-options>button{display:flex;justify-content:space-between;width:100%;padding:12px 0;margin-top:16px;border-top:2px dashed #b67b46;font-weight:bold}
 .v-options b{color:#995017}
@@ -146,3 +145,88 @@
 @media(prefers-reduced-motion:reduce){
  .v-layer *,.v-dialog *,.v-layer button:before,.v-layer button:after{animation:none!important;transition:none!important}
 }
+.v-booktable{position:absolute;left:31.65%;top:71.85%;width:52.55%;height:20.05%;border-radius:50%;background:radial-gradient(ellipse at 42% 15%,#e57112,#ac4104 75%,#903704);box-shadow:inset 0 0 0 2px #cb5709;pointer-events:none}
+.v-booktable i{position:absolute;left:30%;top:16%;width:40%;height:58%;background:linear-gradient(100deg,#194427,#194427 4%,#3b6033 7%,#274626 12%,#193b24);border-radius:5px;border:3px solid #371708;box-shadow:inset 0 0 0 4px #29432b,inset 0 0 0 6px #e89f3e,0 4px #421d0c,0 10px #ffe49a,0 14px #3d1c0a,-4px 15px 3px #65200394}
+.v-booktable i:after{content:'';position:absolute;bottom:-26%;left:16%;width:18%;height:23%;background:#a02213;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%)}
+.attic .world:has(.v-booktable) .at-resume{left:41%;z-index:2}
+.attic .world:has(.v-booktable) .title-on-book{left:50%;top:42%}
+.v-journal section.album-view{flex:1;display:flex;flex-direction:column;padding:0;overflow:hidden;background:#fff0ce}
+.album-tools{flex:none;position:relative;z-index:2;padding:10px 12px 6px;border-bottom:1px solid #cc9c61}
+.album-search{display:flex;gap:6px}
+.album-search input,.album-person{min-width:0;font:inherit;font-size:13px;line-height:1.3;height:36px;
+ padding:0 9px;border:1px solid #b98a55;background:#fff9e7;border-radius:5px;color:#553520}
+.album-search input{flex:1;width:50%;box-shadow:inset 0 2px #eddbb8}
+.album-search input::placeholder{color:#896749}
+.album-person{display:flex;align-items:center;gap:5px;justify-content:center;background:#ffe4aa;font-weight:bold}
+.album-person:after{content:'';border:4px solid transparent;border-top:5px solid;margin-top:4px}
+.album-person[aria-expanded=true]:after{transform:rotate(180deg);margin-top:-4px}
+#album-guests:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;position:absolute;top:50px;left:10px;right:10px;
+ background:#fff1cb;padding:6px;border:2px solid #935932;border-radius:6px;box-shadow:0 4px #6a371b55,0 5px 18px #6a371b44;max-height:40vh;overflow:auto}
+#album-guests button,.album-cats button{color:#6c3b22;padding:5px 0;font-size:13px;min-height:31px;border-radius:4px}
+#album-guests button{background:#ffe2a3;min-height:36px}
+.album-cats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
+.album-cats button{white-space:nowrap;font-weight:bold}
+.album-total{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:5px;color:#805032;font-size:12px;line-height:17px;font-variant-numeric:tabular-nums}
+.album-total progress{appearance:none;flex:1;min-width:0;height:6px;overflow:hidden;border-radius:3px;border:0;background:#e5c799}
+.album-total progress::-webkit-progress-bar{background:#e5c799}
+.album-total progress::-webkit-progress-value{border-radius:3px;background:#397867}
+.album-total progress::-moz-progress-bar{background:#397867}
+.v-memories{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:11px 12px 16px;background:#f7e1b4}
+.v-memories .album-empty{text-align:center;margin:24px 6px}
+.album-card{--accent:#9a5726;--tint:#ffe1a1;margin:0 0 10px;padding:9px 11px;background:#fff6d9;
+ border:1px solid #c58c52;border-radius:6px;box-shadow:0 2px #ca975e, inset 0 0 0 2px #ffedbd}
+.album-card[data-kind=魔术]{--accent:#993f33;--tint:#f3bd91}
+.album-card[data-kind=故事]{--accent:#316550;--tint:#bcdab9}
+.album-card[data-kind=相遇]{--accent:#674378;--tint:#dac1dd}
+.album-card[data-kind=心得]{--accent:#395975;--tint:#b8d6d8}
+.album-head{display:grid;gap:9px;grid-template-columns:44px minmax(0,1fr) 36px;align-items:center}
+.album-face{display:grid;justify-items:center;align-content:start;width:44px;height:44px;overflow:hidden;
+ background:linear-gradient(135deg,#fff8,var(--tint)),var(--tint);border:1px solid var(--accent);border-radius:50%;padding-top:2px}
+.album-face .v-cel{width:94%}
+.album-head small{font-size:12px;color:#765039;line-height:1.55;overflow-wrap:anywhere}
+.album-head small b{color:var(--accent);margin-right:6px}
+.album-head strong{display:block;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
+.v-journal .album-star{display:grid;place-items:center;align-self:start;width:38px;height:38px;border:0;padding:0;box-shadow:none;
+ margin:-3px -2px 0 0;background:none;color:#a16c36}
+.album-star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
+.v-journal .album-star[aria-pressed=true]{background:none;color:#914719}
+.album-star[aria-pressed=true] svg{fill:#ffbe29}
+.v-journal .album-card p{line-height:1.55;margin:7px 0 0;overflow-wrap:anywhere}
+.album-foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;margin-top:7px}
+.album-foot:empty{display:none}
+.album-foot time{font-size:12px;color:#805835;font-variant-numeric:tabular-nums;margin-right:auto}
+.v-journal .album-foot button{min-width:68px;min-height:32px;padding:5px 12px;font-size:13px;font-weight:bold;
+ background:var(--accent);color:#fff4ce;border:1px solid #512b16aa;box-shadow:0 2px #502416;border-radius:4px}
+.v-journal .album-foot button:active{transform:translateY(1px);box-shadow:none}
+.album-fragments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.album-fragment{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1.25;filter:grayscale(1);
+ border:1px solid #918b7f;border-radius:5px;box-shadow:0 2px #928976,inset 0 0 0 3px #eee8d9;
+ background:linear-gradient(130deg,#d6cdb9,#ede9de 50%,#c9bfac)}
+.album-fragment:before{content:'';position:absolute;inset:5px;border:1px dashed #a69b86;border-radius:2px}
+.album-glimpse{position:absolute;inset:6px 6px 14px;opacity:.78;
+ clip-path:polygon(5% 43%,12% 42%,15% 36%,28% 35%,34% 30%,38% 33%,58% 23%,60% 16%,70% 20%,85% 10%,96% 12%,91% 30%,94% 43%,82% 49%,82% 55%,63% 57%,52% 68%,49% 64%,43% 70%,21% 77%,19% 85%,8% 89%,12% 77%,5% 71%);
+ background:#605343}
+.album-glimpse i{display:grid;position:absolute;inset:-3px;place-items:center;background-size:245% auto;filter:blur(1px)}
+.album-glimpse .v-cel{width:70%}
+.album-fragment:nth-child(3n+2) .album-glimpse{transform:rotate(17deg)}
+.album-fragment:nth-child(3n) .album-glimpse{transform:scaleX(-1) rotate(-6deg)}
+.album-fragment:after{content:'';position:absolute;inset:3px;background:linear-gradient(165deg,#eeebe585,transparent 43%,#d4cbb988 68%,transparent 86%)}
+.album-fragment>span{position:absolute;z-index:1;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#565146;font-weight:bold;letter-spacing:.12em}
+@media(min-width:460px){.album-fragments{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){
+ .album-tools,.v-memories{padding-left:8px;padding-right:8px}
+ .album-person,#album-guests button,.album-search input,.album-cats button{font-size:12px}
+ .album-head{gap:6px;grid-template-columns:38px minmax(0,1fr) 36px}
+ .album-face{width:38px;height:38px}
+}
+@media(max-height:530px){
+ .v-journal[open]{height:90vh}
+ .v-journal header{padding-block:1px}
+ .v-journal nav{padding-block:5px}
+ .album-tools{padding-block:5px}
+ .album-total{display:none}
+ .album-cats{margin-top:3px}
+ .album-search input,.album-person{height:30px}
+}
+.v-dialog .v-answers:has(>button:nth-child(4)){grid-template-columns:1fr 1fr}
+.v-dialog .v-answers:has(>button:nth-child(4)) button:last-child:nth-child(odd){grid-column:1/-1}

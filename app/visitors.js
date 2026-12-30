@@ -91,10 +91,10 @@ window.Visitors=(()=>{
     const alt=sprites[id+'2']?'<span class="v-alternate">'+art(id+'2')+'</span>':'';
     return trigger(id,'与 '+label(id)+' 聊聊',art(id)+alt+
       '<span class="v-bubble" aria-hidden="true">•••</span>','v-person v-'+id+(!state.counts[id]?' v-new':''))+
-      (id==='vernon'?trigger('cups','请 Vernon 表演三杯球',art('cups'),'v-copper'):'');
+      (id==='vernon'?'<span class="v-copper" aria-hidden="true">'+art('cups')+'</span>':'');
   }
   function stampFor(p){
-    return [p.day,p.hour,p.cast.join(','),p.party,p.moon,settings.quiet,!!state.flags.marloBow,!!state.finds.scissors,!!state.flags.scarfUpstairs].join('/');
+    return [p.day,p.hour,p.cast.join(','),p.party,p.moon,settings.quiet,!!state.flags.philGoldstein,!!state.flags.marloBow,!!state.finds.scissors,!!state.flags.scarfUpstairs].join('/');
   }
   function paint(){
     const world=root.querySelector('.world');if(!world)return;
@@ -128,14 +128,14 @@ window.Visitors=(()=>{
       }
       content+='<button type="button" class="v-trigger v-stairs" data-visit="up" aria-label="前往二楼"></button>';
     }else if(scene==='study'){
-      content+=trigger('machine','Juan 的莫妮卡牌序机','<i>✦</i>','v-machine');
+      content+=trigger('machine','莫妮卡牌序机','<i>✦</i>','v-machine');
       if(has('juan'))content+=visitor('juan');
       if(has('elmsley'))content+=visitor('elmsley');
-      if(has('juan'))content+=trigger('car','和 Juan 一起推小红车',art('violin'),'v-violin');
+      if(has('juan'))content+='<span class="v-violin" aria-hidden="true">'+art('violin')+'</span>';
     }else if(scene==='attic'){
       if(has('ascanio'))content+=visitor('ascanio');
       if(has('max'))content+=visitor('max');
-      content+=trigger('focus','翻开 Phil Goldstein 的《Focus》','','v-focus');
+      content+='<div class="v-booktable" aria-hidden="true"><i></i></div>';
     }
     world.querySelector('.v-layer')?.remove();
     world.insertAdjacentHTML('beforeend','<div class="v-layer">'+content+'</div>');
@@ -143,7 +143,7 @@ window.Visitors=(()=>{
     const actions=root.querySelector('.pc-room');
     if(actions&&!actions.querySelector('[data-visit]')){
       if(scene==='study')actions.querySelector('.pc-out').insertAdjacentHTML('beforebegin',
-        trigger('machine','莫妮卡牌序机',icon('cards')+'<span><b>莫妮卡牌序机</b><small>背牌、抽考与复习</small></span>'+icon('arrow')));
+        trigger('machine','莫妮卡牌序机',icon('cards')+'<span><b>莫妮卡牌序机</b><small>回忆、邻牌、报位与全副</small></span>'+icon('arrow')));
     }
   }
   function tick(){
@@ -213,6 +213,10 @@ window.Visitors=(()=>{
       box.dataset.figure=figure;
       box.querySelector('.vc-actor').innerHTML=art(figure);
     }
+    const actor=box.querySelector('.vc-actor');
+    if(prop.startsWith('juBravo:')){
+      if(!actor.querySelector('.juan-finale'))JuanCurtain(actor);
+    }else if(actor.querySelector('.juan-finale'))actor.innerHTML=art(figure);
     return prop;
   }
   function completeLine(t){
@@ -292,7 +296,7 @@ window.Visitors=(()=>{
     if(t!==dialogue||!t.resolve)return;
     if(t.silent&&!Number.isInteger(n))return;
     if(t.typing){completeLine(t);return;}
-    if(t.choices&&(!Number.isInteger(n)||!t.choices[n]))return;
+    if(t.choices&&(!Number.isInteger(n)||!t.choices[n]||t.options.querySelector('[data-answer="'+n+'"]')?.disabled))return;
     // A hasty tap may finish the reveal, but never skip it altogether.
     if(!t.choices&&!t.action&&t.stage.getAnimations&&/^(?:cup|fruit|crumbs|ct|dv|mm|ju|as|ae)/.test(t.stage.dataset.prop)){
       const bread=t.stage.querySelector('.vp-bread');
@@ -351,23 +355,22 @@ window.Visitors=(()=>{
     });
     show(box);return t;
   }
-  function play(mode,guest=''){
+  function play(mode){
     return new Promise(resolve=>{
       const t=dialogue;
-      Mnemonica.open({mode,guest,allowQuiz:!t&&guest==='juan',onDone:result=>{
+      Mnemonica.open({mode,onDone:result=>{
         if(!result.cancelled||Mnemonica.summary().today){
           remember('machine');state.flags.practiceDay=today();save();
         }
         if(!t&&result.mastered&&!state.finds.all52)earn('all52','第五十二张','牌序机上每张牌都练过了。');
         resolve(result);
         if(!t)tick();
-        if(result.askJuan)talk('juan','quiz');
       }});
     });
   }
   async function talk(id,source='person',replay=''){
     if(dialogue||ledger||page||Mnemonica.isOpen())return;
-    const p=plan(),visible=people[id]&&(p.cast.includes(id)||['moon','quiz','cups','person','replay'].includes(source));
+    const p=plan(),visible=people[id]&&(p.cast.includes(id)||['moon','quiz','person','replay','read'].includes(source));
     const t=openDialogue(id,visible?id:'',source==='moon');
     const count=Math.max(0,Number(state.counts[id])||0)+1;
     if(source==='person'&&people[id]){
@@ -381,7 +384,7 @@ window.Visitors=(()=>{
       silent:(who,prop,duration)=>silent(t,who,prop,duration),
       select:(who,text,fields,prop)=>line(t,who,text,['确定'],prop,false,fields),
       replay,
-      play:mode=>play(mode,'juan'),end:finish,earn,prop:displayProp,
+      play,end:finish,earn,prop:displayProp,
       here:who=>p.cast.includes(who),at:where=>scene===where,source:what=>source===what,
       flag:(k,v)=>{state.flags[k]=v;save();},read:k=>state.flags[k],has:k=>!!state.finds[k],
       recent,hour:p.hour,day:p.day,count,speaker:id
@@ -416,6 +419,11 @@ window.Visitors=(()=>{
       const btn=e.target.closest('button');if(!btn)return;
       const {book,go,option}=btn.dataset;
       chime();
+      if(btn.dataset.read){
+        const tale=CottageTales.tales.get(btn.dataset.read);
+        if(!canRead(tale))return;
+        leaveBook();talk(tale.cast[0],'read',tale.key);return;
+      }
       if(btn.dataset.replay){
         const key=btn.dataset.replay,id=VisitorStories.replays[key];
         if(!id||!state.finds[key]||!people[id]||!VisitorStories.available(key,state.flags))return;
@@ -424,11 +432,10 @@ window.Visitors=(()=>{
       if(book==='close')return leaveBook(true);
       if(book)return bookPage(book);
       if(go){
-        if(go==='party'){leaveBook();talk('gathering');return;}
-        if(go==='machine'){leaveBook();if(scene!=='study')enter('study');play('machine',plan().cast.includes('juan')?'juan':'');return;}
         if(go==='natural'){invited='';paint();bookPage('people');return;}
-        if(go==='moon'){state.flags.moonSeen=today();save();leaveBook();enter('garden');return;}
-        invite(go);return;
+        if(go==='moon'){if(!state.finds.moon)return;state.flags.moonSeen=today();save();leaveBook();enter('garden');return;}
+        if(ids.includes(go))invite(go);
+        return;
       }
       if(option){
         if(option==='speed'){
@@ -441,36 +448,144 @@ window.Visitors=(()=>{
     };
     bookPage('people');show(ledger);
   }
+  const aliases={vernon:'戴 弗农 教授 维农',marlo:'艾德 爱德华 马洛',juan:'胡安 塔马里斯 塔马里兹',ascanio:'阿斯卡尼奥 阿图罗',elmsley:'亚历克斯 埃尔姆斯利 艾尔姆斯利',max:'麦克斯 马文 麦文 Phil Goldstein',rene:'Rene 雷内 拉凡 拉万'};
+  const misc={vernon:'natural lemons hh foxPortrait scissors clippings',marlo:'coffee napkin methods faro lastTry afterCoffee',juan:'quiz hatOff all52 encore perfectQuiz reverseQuiz warmCup',rene:'moon slow',max:'mini focus phil'};
+  const pairs={whyTurn:['vernon','marlo'],young:['vernon','marlo'],oldFriend:['max','vernon'],breathe:['juan','vernon'],gloves:['juan','marlo'],portrait:ids,gathering:ids};
+  const categories=['全部','魔术','故事','心得','相遇','足迹','收藏'];
+  const starIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 15 9 22.5 9.6 16.8 14.5 18.5 22 12 18 5.5 22 7.2 14.5 1.5 9.6 9 9Z"/></svg>';
+  const canRead=tale=>!!tale&&(!!state.finds[tale.key]||CottageTales.started(state.flags,tale));
+  const filter={category:'全部',person:'',query:''};
+  function album(entries){
+    const {titles,replays,available}=VisitorStories;
+    const items=new Map();
+    // Give each find a permanent place, even on a fresh profile.
+    for(const [id,keys] of Object.entries(misc)){
+      for(const key of keys.split(' '))items.set(key,{cast:[id],kind:'足迹'});
+    }
+    items.set('redScarf',{cast:[],kind:'足迹'});
+    for(const [key,cast] of Object.entries(pairs))items.set(key,{cast,kind:'相遇'});
+    for(const [key,saved] of entries){
+      items.set(key,{...items.get(key),title:saved.title,body:saved.body});
+    }
+    const update={lady:'从右臂下找回皇后，又让她坐回两对红牌正中。',palms:'小兔一开始保管的牌上，出现了你的亲笔签名。'};
+    const names={fourCard:'The Four Card Trick Joker',palms:'Between Your Palms 签名 红围巾小兔',acaan:'ACAAN',lady:'The Restless Lady 皇后',knives:'Navajas',vernonFour:'Daley 红黑'};
+    for(const [key,id] of Object.entries(replays)){
+      const memory=CardTable.memories.get(key);
+      items.set(key,{kind:'魔术',cast:[id],title:memory?.title||titles[key],keywords:[titles[key],names[key]].join(' '),body:update[key]||memory?.body||items.get(key)?.body});
+    }
+    for(const t of CottageTales.tales.values())items.set(t.key,{...t,body:t.lines[0][1]});
+    const stars=dict(state.flags.albumStars);
+    const all=Array.from(items,([key,row],index)=>{
+      const saved=state.finds[key],tale=CottageTales.tales.get(key);
+      const partial=!!tale&&CottageTales.started(state.flags,tale);
+      const seen=!!saved||partial;
+      const cast=row.cast||[];
+      // Never index a hidden title, text or internal id, even for a pre-0.25 star.
+      const text=seen?[row.title,row.keywords,row.body,...cast.map(i=>label(i)+' '+aliases[i])].join(' ').toLowerCase():'';
+      return {...row,kind:row.kind||'足迹',cast,key,index,saved,partial,seen,text,star:seen&&!!stars[key]};
+    });
+    const section=ledger.querySelector('section');
+    section.innerHTML='<div class="album-tools"><div class="album-search">'+
+      '<input type="search" placeholder="搜索已发现的回忆" aria-label="搜索纪念册">'+
+      '<button class="album-person" aria-expanded="false" aria-controls="album-guests"></button></div>'+
+      '<div id="album-guests" hidden>'+['',...ids].map(i=>'<button data-person-filter="'+i+'">'+(i?label(i):'所有访客')+'</button>').join('')+'</div>'+
+      '<div class="album-cats">'+categories.map(k=>'<button data-category="'+k+'">'+k+'</button>').join('')+'</div>'+
+      '<div class="album-total" role="status"></div></div><div class="v-memories"></div>';
+    const query=section.querySelector('input'),list=section.querySelector('.v-memories');
+    const picker=section.querySelector('.album-person'),guests=section.querySelector('#album-guests');
+    function expand(open){
+      guests.hidden=!open;
+      picker.setAttribute('aria-expanded',open);
+    }
+    picker.onclick=()=>expand(guests.hidden);
+    query.value=filter.query;
+    query.onfocus=()=>expand(false);
+    query.oninput=()=>{filter.query=query.value;draw();};
+    for(const b of guests.children)b.onclick=()=>{
+      filter.person=b.dataset.personFilter;expand(false);draw();picker.focus({preventScroll:true});
+    };
+    for(const b of section.querySelectorAll('[data-category]'))b.onclick=()=>{
+      filter.category=b.dataset.category;expand(false);draw();
+    };
+    function memory(t){
+      const {key,title,cast,saved,partial}=t;
+      let action='';
+      if(saved&&replays[key])action=available(key,state.flags)?'<button data-replay="'+key+'" aria-label="重演 '+esc(title)+'">重演</button>':'<small>等小兔回到一楼再开场。</small>';
+      else if(CottageTales.tales.has(key))action='<button data-read="'+key+'">'+(partial?'继续听':'重读')+'</button>';
+      else if(key==='moon')action='<button data-go="moon">重温</button>';
+      const who=cast.length===ids.length?'全体访客':cast.map(label).join(' 和 ')||'小屋';
+      const date=Number(saved?.at)>0?dateKey(new Date(Number(saved.at))):'';
+      return '<article class="album-card" data-kind="'+t.kind+'">'+
+        '<div class="album-head"><span class="album-face">'+art(cast[0]||'rabbit')+'</span>'+
+        '<div><small><b>'+t.kind+'</b>'+esc(who)+'</small><strong>'+esc(title)+'</strong></div>'+
+        '<button class="album-star" data-star="'+esc(key)+'" aria-label="收藏 '+esc(title)+'" aria-pressed="'+t.star+'">'+starIcon+'</button></div>'+
+        (t.body?'<p>'+esc(t.body)+'</p>':'')+'<div class="album-foot">'+
+        (date?'<time datetime="'+date+'">'+date+'</time>':'')+action+'</div></article>';
+    }
+    // A fragment has no action, key, title, story text or alternate label with a spoiler.
+    function fragment(t){
+      const i=t.index,room=t.cast.length?roomFor(t.cast[0]):'garden';
+      const details={cups:'cups',lemons:'lemon',coffee:'table',afterCoffee:'table',encore:'violin'};
+      const piece=details[t.key]||(t.kind==='故事'&&i%3===0?'letter':'');
+      const backdrop='assets/visitors/'+room+'.png';
+      return '<div class="album-fragment" aria-disabled="true" role="img" aria-label="未发现的'+t.kind+'">'+
+        '<div aria-hidden="true" class="album-glimpse"><i style="background-image:url('+backdrop+');background-position:'+
+        (i*43%91+5)+'% '+(i*17%81+10)+'%">'+art(piece)+'</i></div><span aria-hidden="true">'+t.kind+'</span></div>';
+    }
+    function draw(keep=false){
+      const scroll=list.scrollTop;
+      const {category,person}=filter;
+      const words=filter.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      for(const b of section.querySelectorAll('[data-category]'))b.setAttribute('aria-pressed',b.dataset.category===category);
+      picker.textContent=person?label(person):'所有访客';
+      for(const b of guests.children)b.setAttribute('aria-pressed',b.dataset.personFilter===person);
+      const rows=all.filter(t=>(category==='全部'||(category==='收藏'?t.star:t.kind===category))&&
+        (!person||t.cast.includes(person))&&words.every(w=>t.text.includes(w)));
+      const found=rows.filter(t=>t.seen).sort((a,b)=>Number(b.partial)-Number(a.partial)||(b.saved?.at||0)-(a.saved?.at||0));
+      // Scatter the scraps in a stable order so one guest does not fill the page.
+      const locked=rows.filter(t=>!t.seen).sort((a,b)=>a.index*37%101-b.index*37%101);
+      const total=section.querySelector('.album-total');
+      total.innerHTML=words.length||category==='收藏'?'共 '+found.length+' 条':
+        '<progress value="'+found.length+'" max="'+(rows.length||1)+'" aria-label="收集进度"></progress>已发现 '+found.length+' / '+rows.length;
+      let out='';
+      if(state.finds.portrait&&!person&&!words.length&&['全部','相遇'].includes(category)){
+        out='<div class="v-souvenir" aria-label="小屋合影">'+['vernon','marlo','juan','rabbit','elmsley','max','rene','ascanio'].map(art).join('')+'</div>';
+      }
+      out+=found.map(memory).join('');
+      if(locked.length)out+='<div class="album-fragments">'+locked.map(fragment).join('')+'</div>';
+      list.innerHTML=out||'<p class="album-empty">'+(category==='收藏'&&!words.length&&!person?'点亮回忆右上角的星星，就能在这里找到它。':'没有找到回忆，试试其他关键词或分类。')+'</p>';
+      list.scrollTop=keep?scroll:0;
+    }
+    list.onclick=e=>{
+      const star=e.target.closest('[data-star]');
+      if(!star)return;
+      const row=all.find(r=>r.key===star.dataset.star&&r.seen);
+      if(!row)return;
+      row.star=!row.star;
+      stars[row.key]=row.star;state.flags.albumStars=stars;save();
+      if(filter.category==='收藏')draw(true);
+      else star.setAttribute('aria-pressed',row.star);
+    };
+    draw();
+  }
   function bookPage(tab){
     const p=plan();
     const section=ledger.querySelector('section');
+    section.classList.toggle('album-view',tab==='finds');
     ledger.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.book===tab));
     const entries=Object.entries(state.finds).filter(([k,e])=>typeof e?.title==='string'&&!VisitorStories.retired.has(k)).sort((a,b)=>b[1].at-a[1].at);
     let html='';
     if(tab==='people'){
       const num=p.cast.length;
-      html='<div class="v-intro"><strong>'+(p.party?'今晚难得齐聚':num?'现在有 '+num+' 位访客':'此刻小屋很安静')+'</strong>'+
-        '<p>按本机日期和时段来访。点人物聊天，也可以邀请一位朋友今天来坐坐。</p></div>'+
+      html='<div class="v-intro"><div><strong>'+(p.party?'今晚难得齐聚':num?'现在有 '+num+' 位访客':'此刻小屋很安静')+'</strong>'+
+        (invited&&inviteDay===p.day?'<button data-go="natural" aria-label="结束对 '+label(invited)+' 的邀请">结束邀请</button>':'')+'</div>'+
+        '<p>已结识 '+ids.filter(i=>state.counts[i]).length+' / '+ids.length+' 位访客。点人物打个招呼，说不定他正好有故事或魔术想和你分享。</p></div>'+
         '<div class="v-list">'+ids.map(id=>{
           const here=p.cast.includes(id);
           return '<button data-go="'+id+'"><i>'+art(id)+'</i><span><b>'+label(id)+'</b><em>'+people[id][1]+'</em><small>'+people[id][2]+'</small></span><strong class="'+(here?'present':'')+'">'+(here?'去见他':'邀请')+'</strong></button>';
-        }).join('')+'</div><div class="v-tools"><button data-go="machine">练习莫妮卡牌序</button>'+
-        (invited&&inviteDay===p.day?'<button data-go="natural">结束邀请</button>':'')+'</div>';
+        }).join('')+'</div>';
     }else if(tab==='finds'){
-      const met=ids.filter(id=>state.counts[id]>0).length;
-      html='<div class="v-intro"><strong>已结识 '+met+' / '+ids.length+' 位 · 收集 '+entries.length+' 段回忆</strong><p>试试墙上的剪影、桌上的咖啡，或翻开阁楼的《Focus》。</p></div>';
-      if(state.finds.portrait)html+='<div class="v-souvenir" role="img" aria-label="小屋合影，七位魔术师和兔子">'+
-        ['vernon','marlo','juan','rabbit','elmsley','max','rene','ascanio'].map(art).join('')+'</div>';
-      if(state.finds.moon)html+='<button class="v-book-action" data-go="moon">重温 · 举杯邀明月</button>';
-      if(met===ids.length||state.finds.gathering)html+='<button class="v-book-action" data-go="party">✦ 七人齐聚 · 留下合影</button>';
-      html+='<div class="v-memories">'+entries.map(([key,saved])=>{
-        const e=CardTable.memories.get(key)||saved;
-        const replay=Object.prototype.hasOwnProperty.call(VisitorStories.replays,key);
-        const again=!replay?'':VisitorStories.available(key,state.flags)?
-          '<button type="button" data-replay="'+esc(key)+'" aria-label="重演 '+esc(e.title)+'">▶ 重演</button>':
-          '<small>等红围巾小兔从二楼回来再开场。</small>';
-        return '<article><strong>✦ '+esc(e.title)+'</strong><time>'+esc(dateKey(new Date(Number(saved.at))))+'</time><p>'+esc(e.body)+'</p>'+again+'</article>';
-      }).join('')+'</div>';
+      return album(entries);
     }else{
       const speed=settings.instant?'instant':settings.fast?'fast':'normal';
       html='<div class="v-options"><h3>对白速度</h3><div class="v-tools">'+[['normal','逐字'],['fast','轻快'],['instant','整句']].map(([key,name])=>'<button data-option="speed" data-speed="'+key+'" aria-pressed="'+(speed===key)+'">'+name+'</button>').join('')+'</div>'+
@@ -486,12 +601,12 @@ window.Visitors=(()=>{
     if(ledger){leaveBook(true);return true;}
     return CottageRabbits.back();
   }
-  const sources={cups:'vernon',shaker:'max',table:'marlo',portrait:'vernon',focus:'max',moon:'rene',car:'juan'};
+  const sources={shaker:'max',table:'marlo',portrait:'vernon',moon:'rene'};
   root.addEventListener('click',e=>{
     const b=e.target.closest('[data-visit]');if(e.defaultPrevented||!b||page||ledger||dialogue||Mnemonica.isOpen())return;
     const cmd=b.dataset.visit;
     chime();
-    if(cmd==='machine')play('machine',plan().cast.includes('juan')?'juan':'');
+    if(cmd==='machine')play('machine');
     else if(cmd==='up')enter('study');
     else if(sources[cmd])talk(sources[cmd],cmd);
     else talk(cmd);

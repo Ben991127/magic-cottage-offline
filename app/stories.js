@@ -9,44 +9,86 @@ window.VisitorStories=(()=>{
 
   // Old souvenirs remain in backups, but discontinued scenes never surface.
   const retired=new Set(['driver','violin','clock','car','brackets','copyist','lastRow','bothPackets','drawing','bookTest','deal','switch']);
-  const replays=Object.freeze({cups:'vernon',triumph:'vernon',rings:'vernon',
-    aces:'marlo',tilt:'marlo',dribble:'marlo',littleCar:'juan',acaan:'juan',
-    packet:'max',positive:'max',kurotsuke:'max',lady:'ascanio',crumbs:'rene',water:'rene',
-    fourCard:'elmsley',dazzle:'elmsley',palms:'elmsley'});
+  const programmes={
+    vernon:{cups,triumph:VernonActs.triumph,rings:VernonActs.rings,hh:signedAce},
+    marlo:{aces:CardTable.aces,tilt:CardTable.tilt,dribble:CardTable.dribble},
+    juan:{littleCar:SpanishActs.littleCar,acaan:SpanishActs.acaan,quiz:practice},
+    max:{packet:MavenActs.packet,positive:MavenActs.coins,kurotsuke:MavenActs.bag,focus},
+    ascanio:{vernonFour:SpanishActs.four,knives:SpanishActs.knives,lady:SpanishActs.lady},
+    rene:{crumbs:bread,water:CardTable.water,moon},
+    elmsley:{fourCard:ElmsleyActs.four,dazzle:ElmsleyActs.dazzle,palms:PalmsAct.play}
+  };
+  const titles={cups:'三杯球',triumph:'胜利者',rings:'六环默演',aces:'切四 A',tilt:'Tilt',dribble:'Dribble Pass',
+    littleCar:'小红车',acaan:'任意牌任意位置',packet:'四张牌的 B’Wave',positive:'看不见的零钱',kurotsuke:'黑球',
+    lady:'坐不住的皇后',vernonFour:'我给戴弗农演过的魔术',knives:'变色小刀',crumbs:'三颗面包球',water:'油与水',
+    fourCard:'四张牌的魔术',dazzle:'Dazzle',palms:'双掌之间'};
+  // Only titled tricks can be replayed. Props and the quiz are discoveries.
+  const replays=Object.freeze(Object.fromEntries(Object.entries(programmes).flatMap(([id,acts])=>
+    Object.keys(acts).filter(key=>titles[key]).map(key=>[key,id]))));
   const available=(key,flags)=>key!=='kurotsuke'||!flags.scarfUpstairs;
   const random=items=>items[Math.floor(Math.random()*items.length)];
 
-  // Short visits have their own shuffle bag. Neither a detour to a prop nor
-  // replaying a memory consumes a visit, and the next story survives a reload.
-  async function encounter(c,id,scenes,preferred){
-    const key='encounters_'+id,history=c.read(key)||{};
-    const options=scenes.filter(Boolean);
-    if(c.replay){
-      const item=options.find(s=>s[0]===c.replay);
-      if(item&&replays[c.replay]===id)await item[3](c);
+  // The previous programme stays possible, but has half its usual weight.
+  // A closed performance is still new until the visitor awards its souvenir.
+  function pool(c,id){
+    const flags={scarfUpstairs:c.read('scarfUpstairs')};
+    const last=c.read('lastAct_'+id);
+    return Object.keys(programmes[id]).filter(k=>available(k,flags)).map(key=>({
+      key,weight:(c.has(key)?2:6)*(key===last ? .5 : 1)
+    }));
+  }
+  function randomAct(c,id){
+    const choices=pool(c,id);
+    let roll=Math.random()*choices.reduce((sum,item)=>sum+item.weight,0);
+    for(const {key,weight} of choices){
+      roll-=weight;
+      if(roll<0){
+        c.flag('lastAct_'+id,key);
+        return programmes[id][key](c);
+      }
+    }
+  }
+  function events(c,id){
+    switch(id){
+      case 'vernon':return [
+        ['natural',natural],['scissors',silhouette],
+        c.here('marlo')&&['young',young],c.here('marlo')&&['whyTurn',twoWays]
+      ];
+      case 'marlo':return [
+        ['coffee',coffee],late(c)&&['lastTry',closing],['methods',methods],['faro',steak],
+        c.here('vernon')&&['young',young],c.here('vernon')&&['whyTurn',twoWays]
+      ];
+      case 'juan':return [['reverseQuiz',switchRoles]];
+      case 'max':return [c.here('vernon')&&['oldFriend',oldFriend]];
+      default:return [];
+    }
+  }
+  function encounter(c,id){
+    if(c.source('replay')){
+      if(replays[c.replay]===id&&c.has(c.replay)&&pool(c,id).some(item=>item.key===c.replay))
+        return programmes[id][c.replay](c);
       return;
     }
-    const used=Array.isArray(history.used)?history.used:[];
-    const streak=Number(history.streak)||0;
-    const brief=c.count>1&&history.last!=='chat'&&(streak>=2||Math.random()<.5);
-    if(brief){
-      c.flag(key,{...history,last:'chat',streak:0});
-      return CottageChats.speak(c,id);
+    // One roll per visit. Unavailable stories and events become short chats.
+    const roll=Math.random();
+    if(roll>=.70&&roll<.94)return randomAct(c,id);
+    const story=CottageTales.next(c,id,roll);
+    if(story)return story;
+    const options=roll>=.60&&roll<.70?events(c,id).filter(Boolean):[];
+    if(!options.length)return CottageChats.speak(c,id);
+
+    const key='encounters_'+id,history=c.read(key)||{};
+    let used=Array.isArray(history.used)?history.used:[];
+    let remaining=options.filter(([k])=>!used.includes(k));
+    if(!remaining.length){
+      used=[];
+      remaining=options.filter(([k])=>k!==history.last);
+      if(!remaining.length)remaining=options;
     }
-    const previous=history.story||history.last;
-    let pool=options.filter(([k])=>!used.includes(k));
-    const reset=!pool.length;
-    if(reset)pool=options.filter(([k])=>k!==previous);
-    if(!pool.length)pool=options;
-    const unseen=pool.filter(([k])=>!c.has(k));
-    const acts=unseen.filter(([k])=>replays[k]);
-    const [event,prompt,action,play,prop]=pool.find(([k])=>k===preferred)||
-      random(acts.length?acts:unseen.length?unseen:pool);
-    c.flag(key,{last:event,story:event,streak:streak+1,used:reset?[event]:[...used,event]});
-    // A quiet observation needs no "watch / leave" prompt.
-    if(!play)return c.say(id,prompt,prop);
-    if(event==='rings')return play(c);
-    if(await c.choose(id,prompt,[action,'先离开'],prop)===0)await play(c);
+    const unseen=remaining.filter(([k])=>!c.has(k));
+    const [event,play]=random(unseen.length?unseen:remaining);
+    c.flag(key,{last:event,used:[...used,event]});
+    return play(c);
   }
 
   // Vernon
@@ -110,7 +152,7 @@ window.VisitorStories=(()=>{
   }
 
   async function young(c){
-    if(c.speaker==='marlo') await c.say('vernon','这位年轻人，真有才华。');
+    await c.say('vernon','这位年轻人，真有才华。');
     const me=await c.choose('rabbit','他在夸谁？',['当然是我','你吗？','叼雪茄的那位']);
     await c.say('vernon',me===2?'眼力不错！是这位来自芝加哥的年轻人。':'我说的是那边叼雪茄的年轻人。');
     await c.say('marlo','年轻人，麻烦帮另一位年轻人续杯咖啡。','coffee');
@@ -122,20 +164,6 @@ window.VisitorStories=(()=>{
     await c.say('vernon','为什么要翻它？','cards');
     await c.say('marlo','……这题留到第二杯咖啡。','coffee');
     c.earn('whyTurn','第十四个问题','Marlo 数完了方法，教授问起了理由。');
-  }
-
-  function vernon(c){
-    const preferred=c.count===1?'cups':c.recent('rehearsal')&&!c.has('triumph')?'triumph':'';
-    return encounter(c,'vernon',[
-      ['cups','坐近一点。三只杯子，每只底下各有一颗红球。看清楚了？','选一只杯子',cups,'cups'],
-      ['triumph','有位先生嫌我洗得不够乱。你瞧瞧，他是怎么洗的。','挑一张牌',VernonActs.triumph,'dvDeck'],
-      ['rings',null,null,VernonActs.rings],
-      c.here('marlo')&&['young','瞧瞧，这儿有个很有潜力的年轻人。','您说的是谁？',young],
-      ['natural','你刚才伸手的样子很好。拿了牌，还能这么自然吗？','试给教授看',natural,'cards'],
-      ['scissors','借我半分钟。坐着别动，尤其是耳朵。','让他剪个影子',silhouette,'scissors'],
-      ['hh','这张牌上有两个字母。签名的人，非让我再做一遍。','凑近看一眼',signedAce,'hhSecond'],
-      c.here('marlo')&&['whyTurn','听，那边又数到十三了。猜猜他在数什么？','听他们聊两句',twoWays]
-    ],preferred);
   }
 
   // Marlo
@@ -188,38 +216,15 @@ window.VisitorStories=(()=>{
     c.earn('lastTry','不能以失误收场','灯闪了三次，桌上还有最后一张牌。');
   }
 
-  function marlo(c){
-    const preferred=!c.has('aces')?'aces':late(c)?'lastTry':c.read('methodIndex')?'methods':'';
-    return encounter(c,'marlo',[
-      ['aces','先把四张 A 洗进牌里。你猜，我能把它们都切出来吗？','看他切牌',CardTable.aces,'ctAces'],
-      ['tilt','这两张牌，借我一张就够了。','挑一张牌',CardTable.tilt,'ctTilt'],
-      ['dribble','红桃 K 坐哪儿，今天由你来定。','试着喊停',CardTable.dribble,'ctDribble'],
-      ['coffee','劳驾，先别收这只杯子。我还在等一样东西。','看看他的杯子',coffee,'coldCoffee'],
-      late(c)&&['lastTry','等一下！门先别锁，刚才那张牌不算。','陪他留一会儿',closing,'cards'],
-      c.here('vernon')&&['whyTurn','我刚跟教授打了个赌。你来当裁判。','听听赌的是什么',twoWays],
-      ['methods',c.read('methodIndex')?'上回说到第几种了？我还留了张餐巾。':'你手边那张餐巾，背面还是空白的吗？','把餐巾递给他',methods,'note'],
-      c.here('vernon')&&['young','教授又开始了。你听听，这回他夸谁呢？','往吧台看去',young],
-      ['faro','你来得正好。这把餐叉，借我洗个牌。','低头看看餐盘',steak]
-    ],preferred);
-  }
-
   // 抽考没做完，不算一次失误。
-  async function practice(c,mode){
-    const result=await c.play(mode);
+  async function practice(c){
+    const result=await c.play('quiz');
     if(!result||result.cancelled) return;
     if(result.mastered&&!c.has('all52')){
       await c.say('juan','五十二张，你每一张都练过了！这张方块九，签个名送你。','cards');
       c.earn('all52','第五十二张','每一张牌都练过，收下牌底的签名纪念。');
     }
     if(!result.total) return;
-    if(mode==='machine'){
-      c.flag('practiceDay',c.day);
-      if(result.perfect){
-        await c.say('juan','¡Tachán! 你负责报牌，我负责那段听不见的小提琴。','violin');
-        c.earn('encore','返场','在 Juan 面前答对了一整轮。');
-      }
-      return;
-    }
     const run=result.perfect?number(c,'quizRun')+1:0;
     c.flag('quizRun',run);
     c.earn('quiz','紫帽突击考','接受了 Juan 的莫妮卡牌序抽考。');
@@ -236,6 +241,7 @@ window.VisitorStories=(()=>{
       return;
     }
     c.earn('perfectQuiz','一张没错','Juan 的抽考全对了。');
+    if(c.here('juan'))c.earn('encore','返场','在 Juan 面前答对了一整轮。');
     if(run>=3&&!c.has('hatOff')){
       await c.say('juan','连续三轮全对！紫帽借你戴一分钟，从现在起你是考官。');
       await c.say('juan','第一道题可别太难。我戴帽子的时候才聪明。','cards');
@@ -254,19 +260,6 @@ window.VisitorStories=(()=>{
     await c.say('juan','第 '+n+' 张？我知道我知道！……一定是纸做的！','cards');
     await c.say('juan',card+'！你看，我连牌是用什么做的都知道。','card'+n);
     c.earn('reverseQuiz','考官换人','这次轮到 Juan 背牌序，他还多答了一问。');
-  }
-
-  function juan(c){
-    const intro=c.read('practiceDay')===c.day?'牌序机还热着呢。让我看看，谁偷偷练过了？':
-      pick(c,['¡Hola! 考你五十二张！开玩笑的，三到五张就好。','有几张牌躲进紫帽里了。我报数，你来抓？','先说好，答错了我请你听琴，答对了……也听！']);
-    const preferred=c.recent('machine')?'quiz':!c.has('littleCar')?'littleCar':!c.has('acaan')?'acaan':'';
-    return encounter(c,'juan',[
-      ['littleCar','我带来了一位新助手。他个子很小，脾气很大。','看看小红车',SpanishActs.littleCar,'juCar'],
-      ['acaan','这两个牌盒，你先替我看好红的。我要请你出一道难题。','接过红牌盒',SpanishActs.acaan,'juBox'],
-      ['quiz',intro,'来，抽考我',ctx=>practice(ctx,'quiz'),'cards'],
-      ['reverseQuiz','紫帽子借给你。今天你当考官，好不好？','换我考你',switchRoles,'cards'],
-      ['encore','机器说你背得比我快。我把它的插头拔了。……骗你的！','开机练一轮',ctx=>practice(ctx,'machine'),'cards']
-    ],preferred);
   }
 
   // Max Maven。书里的署名和牌夹里的署名来自两份不同的出版物。
@@ -304,16 +297,6 @@ window.VisitorStories=(()=>{
     c.earn('mini','八英寸的客人','在银色调酒壶里找到了小小的 Maximus Maven。');
   }
 
-  function max(c){
-    return encounter(c,'max',[
-      ['focus','你在找 Phil？他把名片夹在书里了。','翻开《Focus》',focus,'book'],
-      ['packet',c.read('philGoldstein')?'Phil 托我把这四张牌交给你。我们来玩个想象力的游戏。':'我们来玩个想象力的游戏。想象一下，这里有四位皇后。','看看小叠牌',MavenActs.packet,'mmPacket'],
-      ['positive','名片背后，我已经写好了结局。剩下的道具要向你借。','看看桌面',MavenActs.coins,'mmCoins'],
-      !c.read('scarfUpstairs')&&['kurotsuke','五位客人，五颗球。谁愿意替我保管那颗黑的？','加入他们',MavenActs.bag,'mmBag'],
-      c.here('vernon')&&['oldFriend','我没下过楼。要不要打赌，我知道谁坐在吧台？','让他猜猜看',oldFriend]
-    ],c.count===1&&!c.read('philGoldstein')?'focus':!c.has('packet')?'packet':'');
-  }
-
   // René Lavand
   async function moon(c){
     const present=c.here('rene');
@@ -333,32 +316,6 @@ window.VisitorStories=(()=>{
     await c.say('rene','一……二……三。','crumbsOut');
     await c.say('rene','Siempre tengo tres. 我总有三颗。','crumbsOut');
     c.earn('crumbs','三颗面包球','明明只放进两颗，咖啡杯里却总有三颗。');
-  }
-
-  function rene(c){
-    const preferred=c.count===1?'crumbs':c.hour>=18||c.hour<5?'moon':'';
-    return encounter(c,'rene',[
-      ['crumbs','一杯咖啡，一片面包。正好够讲一个故事。','数数面包球',bread,'crumbs'],
-      ['water','三张红，三张黑。肯陪我做个关于油和水的实验吗？','坐下来看看',CardTable.water,'ctWater'],
-      ['moon','我把杯子倒空了。月光也可以装进来。','找杯子的影子',moon,'moon']
-    ],preferred);
-  }
-
-  function ascanio(c){
-    return encounter(c,'ascanio',[
-      ['lady','我请来了一位女士。你愿意替我看住她吗？','见见黑桃皇后',SpanishActs.lady,'asFive'],
-      ['still','别动，先让那一刻多留一会儿。你的观众还在惊讶呢。',null,null,'spread'],
-      ['balance','我喜欢等最后一张牌也找好位置，再开口。到那时你已经看清了。',null,null,'spread'],
-      ['reading','读一本好书，我总要做两遍读者。第一遍当观众，第二遍再回来看作者。',null,null,'book']
-    ],'lady');
-  }
-
-  function elmsley(c){
-    return encounter(c,'elmsley',[
-      ['fourCard','一、二、三、四。哦，你来了。能帮我确认一件事吗？','当然可以',ElmsleyActs.four,'aeFour'],
-      ['dazzle','今晚有几个魔术，我打算一个也不演。想听听理由吗？','看看这五张 Joker',ElmsleyActs.dazzle,'aeDazzle'],
-      ['palms','小兔已经答应替我保管一张牌了。还缺一位肯签名的朋友。','我来签名',PalmsAct.play,'aePalm']
-    ],c.count===1?'fourCard':'');
   }
 
   async function gathering(c){
@@ -386,17 +343,15 @@ window.VisitorStories=(()=>{
     c.earn('clippings','两片纸屑','教授给画框背面也准备了一只小兔子。');
   }
 
-  const guests={vernon,marlo,juan,max,rene,ascanio,elmsley,gathering};
   async function talk(id,c){
-    if(c.source('cups')) return cups(c);
-    if(c.source('quiz')) return practice(c,'quiz');
+    if(c.source('read'))return CottageTales.revisit(c,id);
+    if(c.source('quiz')) return practice(c);
     if(c.source('shaker')) return miniature(c);
-    if(c.source('car'))return SpanishActs.littleCar(c);
     if(c.source('moon')) return moon(c);
-    if(c.source('focus')) return focus(c);
     if(c.source('table')) return c.here('marlo')?coffee(c):emptyTable(c);
     if(c.source('portrait')) return c.here('vernon')?silhouette(c):emptyPortrait(c);
-    if(Object.prototype.hasOwnProperty.call(guests,id)) await guests[id](c);
+    if(id==='gathering')return gathering(c);
+    if(Object.prototype.hasOwnProperty.call(programmes,id))return encounter(c,id);
   }
-  return {talk,replays,available,retired};
+  return {talk,pool,replays,available,retired,titles};
 })();
