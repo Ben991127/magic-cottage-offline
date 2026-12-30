@@ -2,17 +2,26 @@
 
 魔法小屋是给魔术爱好者用的离线笔记和排练工具，支持安卓和 Windows。作者为超加飞。
 
-## 下载单机版 v0.27
+## 下载单机版 v0.28
 
-[![安卓下载 APK](art/download-android.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.27/MagicCottage-Offline-v0.27.apk)
-[![Windows 下载 EXE](art/download-windows.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.27/MagicCottage-Offline-v0.27-Windows.exe)
+[![安卓下载 APK](art/download-android.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28/MagicCottage-Offline-v0.28.apk)
+[![Windows 下载 EXE](art/download-windows.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28/MagicCottage-Offline-v0.28-Windows.exe)
 
-[下载完整 ZIP（含安卓、Windows 和中文说明）](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.27/MagicCottage-Offline-v0.27.zip) · [查看本版更新说明](https://github.com/Ben991127/magic-cottage-offline/releases/tag/v0.27) · [查看所有版本](https://github.com/Ben991127/magic-cottage-offline/releases)
+[下载完整 ZIP（含安卓、Windows 和中文说明）](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28/MagicCottage-Offline-v0.28.zip) · [查看本版更新说明](https://github.com/Ben991127/magic-cottage-offline/releases/tag/v0.28) · [查看所有版本](https://github.com/Ben991127/magic-cottage-offline/releases)
 
 - **安卓 8 及以上**　下载 APK 后打开文件，按手机提示安装。
 - **64 位 Windows**　双击 EXE 即可使用，无需安装 Python。浏览器打开后，请保留启动窗口。
 
-无需登录，笔记保存在当前设备。**从 v0.23 升级**前，建议在「设置 → 备份与恢复」导出完整备份。安卓请直接覆盖安装，保留原应用。Windows 请先关闭旧版网页和启动窗口，再运行新版，继续使用原来的浏览器和用户配置。
+无需登录，笔记保存在当前设备。**升级前**建议在「设置 → 备份与恢复」导出完整备份。安卓请直接覆盖安装，保留原应用。Windows 请先关闭旧版网页和启动窗口，再运行新版，继续使用原来的浏览器和用户配置。
+
+## v0.28 · 小屋的一天
+
+清晨来，二楼窗边也许有人在数牌。午后再来，Vernon 可能正向狐狸借铜杯。到了深夜，阁楼的灯熄了，酒馆还为你留着一盏。
+
+- **前院和楼里都跟着本地时间走。** 清晨 5 点天色转亮，7 点是白天，下午 4 点迎来晚霞，傍晚 6 点月亮升起，夜里 11 点进入深夜。和 René 看过月亮，黑板上的诗会留到清晨 5 点。
+- **七位魔术师各有作息。** 有人早来早走，有人爱留到深夜。开着自动来访时，整栋小屋都没有魔术师的时间最长一小时。想见谁，随时可以从访客簿邀请他。
+- **狐狸酒保也有故事。** 碰上魔术师们都不在，去一楼点点他。三段新故事都能在「访客簿 → 纪念册」里按「狐狸酒保」筛选，听到一半可以接着听，喜欢的还可以点星星收藏。
+- **小屋休息时，时钟也能休息。** 访客和小黑板共用一个定时器，按下一次变化安排检查。页面隐藏时暂停，回到前台立即校时。
 
 ## 从 v0.23 到 v0.27
 
