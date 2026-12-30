@@ -164,6 +164,7 @@
  background:#fff1cb;padding:6px;border:2px solid #935932;border-radius:6px;box-shadow:0 4px #6a371b55,0 5px 18px #6a371b44;max-height:40vh;overflow:auto}
 #album-guests button,.album-cats button{color:#6c3b22;padding:5px 0;font-size:13px;min-height:31px;border-radius:4px}
 #album-guests button{background:#ffe2a3;min-height:36px}
+#album-guests [data-person-filter=fox]{grid-column:1/-1}
 .album-cats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
 .album-cats button{white-space:nowrap;font-weight:bold}
 .album-total{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:5px;color:#805032;font-size:12px;line-height:17px;font-variant-numeric:tabular-nums}

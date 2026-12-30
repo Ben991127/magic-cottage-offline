@@ -95,6 +95,7 @@ vendor/pdfjs-LICENSE.txt
 vendor/tslib-LICENSE.txt
 vernon.css
 vernon.js
+visiting-hours.js
 visitors.css
 visitors.js
 xiaojia.css

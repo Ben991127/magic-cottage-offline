@@ -5,10 +5,10 @@ window.Visitors=(()=>{
     vernon:['Dai Vernon','一楼 · 吧台','午后到夜里，喜欢借狐狸的铜杯。'],
     marlo:['Ed Marlo','一楼 · 咖啡桌','周三、周五十九点过后，给他留杯咖啡。'],
     juan:['Juan Tamariz','二楼 · 牌序机','练完牌序，留心那顶紫帽子。'],
-    elmsley:['Alex Elmsley','二楼 · 窗边','听见有人数到四，又从一开始，就去看看。'],
-    max:['Max Maven','三楼 · 书架旁','傍晚以后，翻一翻署名 Phil 的书。'],
+    elmsley:['Alex Elmsley','二楼 · 窗边','早上听见有人数到四，又从一开始，就去看看。'],
+    max:['Max Maven','三楼 · 书架旁','夜深了，翻一翻署名 Phil 的书。'],
     rene:['René Lavand','一楼 · 小圆桌','黄昏后，陪他喝杯咖啡，再回前院看月亮。'],
-    ascanio:['Arturo de Ascanio','三楼 · 绿绒桌','来阁楼找找那位坐不住的黑桃皇后。']
+    ascanio:['Arturo de Ascanio','三楼 · 绿绒桌','白天来阁楼找找那位坐不住的黑桃皇后。']
   };
   const names={fox:'狐狸酒保',rabbit:'兔子客人',scarf:'红围巾小兔',narrator:'小屋',xiaojia:'小加',gathering:'午夜聚会'};
   const label=id=>people[id]?.[0]||names[id]||'小屋';
@@ -22,46 +22,19 @@ window.Visitors=(()=>{
     try{ localStorage.setItem(key,JSON.stringify(value)); }
     catch{ if(!reported){notify('本机空间不足，访客记录暂时只保留在本次打开期间。');reported=true;} }
   }
-  const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const {dateKey}=VisitingHours;
   function restore(){
     const d=get(stateKey);
-    return {first:typeof d.first==='string'?d.first:dateKey(new Date()),seed:Number(d.seed)||Math.floor(Math.random()*1e9)+1,
+    return {first:typeof d.first==='string'?d.first:dateKey(new Date()),firstAt:d.first?Number(d.firstAt)||0:Date.now(),
+      seed:Number(d.seed)||Math.floor(Math.random()*1e9)+1,
       counts:dict(d.counts),flags:dict(d.flags),finds:dict(d.finds),recent:dict(d.recent)};
   }
   let state=restore(),settings=get(prefKey),dialogue=null,ledger=null,stamp='',invited='',inviteDay='';
   const save=()=>store(stateKey,state);
-  const recent=id=>{const delta=Date.now()-Number(state.recent[id]);return delta>=0&&delta<45*60*1000;};
+  const recent=id=>VisitingHours.recent(state,id);
   const events=window.matchMedia('(prefers-reduced-motion: reduce)');
   const today=()=>dateKey(new Date());
-  function plan(date=new Date()){
-    const day=dateKey(date),hour=date.getHours(),night=hour>=18||hour<5;
-    let seed=state.seed;
-    for(const c of day)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
-    const draw=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    const special=[3,5].includes(date.getDay())&&hour>=19;
-    const gathering=hour<2&&draw()<.15;
-    const roster=[];
-    function add(id){if(id&&!roster.includes(id))roster.push(id);}
-    if(inviteDay===day)add(invited);
-    if(!settings.quiet){
-      if(gathering) ids.forEach(add);
-      if(recent('machine'))add('juan');
-      if(recent('rehearsal')||recent('reading'))add('ascanio');
-      if(special)add('marlo');
-      if(day===state.first){
-        add('juan');add('vernon');add('marlo');
-      }else{
-        // Same cast throughout the morning, afternoon, evening or after-hours session.
-        const limit=[0,1,1,2,2,2,3,3][Math.floor(draw()*8)];
-        const set=[['vernon',hour>=12&&hour<23?5:1],['juan',3],['marlo',night?3:2],
-          ['rene',night?6:hour>=16?3:0],['max',night?3:1],['ascanio',3],['elmsley',3]];
-        for(let i=0;i<[5,12,16,18,22].filter(h=>hour>=h).length;i++)draw();
-        set.filter(([,w])=>w).map(([id,w])=>[id,Math.pow(draw(),1/w)]).sort((a,b)=>b[1]-a[1]).slice(0,limit).forEach(([id])=>add(id));
-      }
-    }
-    return {day,hour,night,party:gathering&&!settings.quiet,cast:roster.slice(0,gathering?ids.length:3),
-      moon:state.flags.moonSeen===day};
-  }
+  const plan=()=>VisitingHours.plan(new Date(),state,settings.quiet,{day:inviteDay,id:invited});
 
   // Sprite rectangles are hand measured in 1254×1254 transparent atlases.
   const sprites={
@@ -94,12 +67,19 @@ window.Visitors=(()=>{
       (id==='vernon'?'<span class="v-copper" aria-hidden="true">'+art('cups')+'</span>':'');
   }
   function stampFor(p){
-    return [p.day,p.hour,p.cast.join(','),p.party,p.moon,settings.quiet,!!state.flags.philGoldstein,!!state.flags.marloBow,!!state.finds.scissors,!!state.flags.scarfUpstairs].join('/');
+    return [p.day,p.period,p.cast.join(','),p.party,p.moon,settings.quiet,!!state.flags.philGoldstein,!!state.flags.marloBow,!!state.finds.scissors,!!state.flags.scarfUpstairs].join('/');
   }
-  function paint(){
+  let clock;
+  function schedule(p){
+    clearTimeout(clock);
+    if(!document.hidden)clock=setTimeout(tick,Math.max(1,p.next-Date.now()));
+  }
+  function paint(p=plan()){
     const world=root.querySelector('.world');if(!world)return;
-    const p=plan(),has=id=>p.cast.includes(id);
+    const has=id=>p.cast.includes(id);
+    schedule(p);
     stamp=stampFor(p);
+    root.dataset.period=p.period;
     const night=scene==='garden'&&p.moon;
     root.classList.toggle('v-moon',night);
     const url='assets/visitors/'+(night?'night':scene)+'.png';
@@ -147,8 +127,12 @@ window.Visitors=(()=>{
     }
   }
   function tick(){
-    if(page||document.hidden||dialogue||ledger||Mnemonica.isOpen())return;
-    if(stamp!==stampFor(plan()))paint();
+    if(document.hidden){clearTimeout(clock);return;}
+    document.dispatchEvent(new Event('cottage:clock'));
+    const p=plan();
+    const poemMissing=scene==='garden'&&p.moon&&!root.querySelector('.v-poem');
+    if(!page&&!dialogue&&!ledger&&!Mnemonica.isOpen()&&(stamp!==stampFor(p)||poemMissing))paint(p);
+    else schedule(p);
   }
   function remember(id){
     if(!['rehearsal','notes','bar','tricks','reading','machine'].includes(id))return;
@@ -387,7 +371,7 @@ window.Visitors=(()=>{
       play,end:finish,earn,prop:displayProp,
       here:who=>p.cast.includes(who),at:where=>scene===where,source:what=>source===what,
       flag:(k,v)=>{state.flags[k]=v;save();},read:k=>state.flags[k],has:k=>!!state.finds[k],
-      recent,hour:p.hour,day:p.day,count,speaker:id
+      recent,hour:p.hour,day:p.day,evening:p.evening,night:p.night,count,speaker:id
     };
     try{await VisitorStories.talk(id,context);}
     catch(e){if(e!==cancelled){console.error(e);notify('对话中断，请重新点一下访客。');}}
@@ -433,7 +417,12 @@ window.Visitors=(()=>{
       if(book)return bookPage(book);
       if(go){
         if(go==='natural'){invited='';paint();bookPage('people');return;}
-        if(go==='moon'){if(!state.finds.moon)return;state.flags.moonSeen=today();save();leaveBook();enter('garden');return;}
+        if(go==='moon'){
+          if(!state.finds.moon)return;
+          const p=plan();
+          if(!p.night){leaveBook();talk('rene','moon');return;}
+          state.flags.moonSeen=p.evening;save();leaveBook();enter('garden');return;
+        }
         if(ids.includes(go))invite(go);
         return;
       }
@@ -448,7 +437,7 @@ window.Visitors=(()=>{
     };
     bookPage('people');show(ledger);
   }
-  const aliases={vernon:'戴 弗农 教授 维农',marlo:'艾德 爱德华 马洛',juan:'胡安 塔马里斯 塔马里兹',ascanio:'阿斯卡尼奥 阿图罗',elmsley:'亚历克斯 埃尔姆斯利 艾尔姆斯利',max:'麦克斯 马文 麦文 Phil Goldstein',rene:'Rene 雷内 拉凡 拉万'};
+  const aliases={vernon:'戴 弗农 教授 维农',marlo:'艾德 爱德华 马洛',juan:'胡安 塔马里斯 塔马里兹',ascanio:'阿斯卡尼奥 阿图罗',elmsley:'亚历克斯 埃尔姆斯利 艾尔姆斯利',max:'麦克斯 马文 麦文 Phil Goldstein',rene:'Rene 雷内 拉凡 拉万',fox:'fox 酒吧 吧台'};
   const misc={vernon:'natural lemons hh foxPortrait scissors clippings',marlo:'coffee napkin methods faro lastTry afterCoffee',juan:'quiz hatOff all52 encore perfectQuiz reverseQuiz warmCup',rene:'moon slow',max:'mini focus phil'};
   const pairs={whyTurn:['vernon','marlo'],young:['vernon','marlo'],oldFriend:['max','vernon'],breathe:['juan','vernon'],gloves:['juan','marlo'],portrait:ids,gathering:ids};
   const categories=['全部','魔术','故事','心得','相遇','足迹','收藏'];
@@ -488,7 +477,7 @@ window.Visitors=(()=>{
     section.innerHTML='<div class="album-tools"><div class="album-search">'+
       '<input type="search" placeholder="搜索已发现的回忆" aria-label="搜索纪念册">'+
       '<button class="album-person" aria-expanded="false" aria-controls="album-guests"></button></div>'+
-      '<div id="album-guests" hidden>'+['',...ids].map(i=>'<button data-person-filter="'+i+'">'+(i?label(i):'所有访客')+'</button>').join('')+'</div>'+
+      '<div id="album-guests" hidden>'+['',...ids,'fox'].map(i=>'<button data-person-filter="'+i+'">'+(i?label(i):'所有访客')+'</button>').join('')+'</div>'+
       '<div class="album-cats">'+categories.map(k=>'<button data-category="'+k+'">'+k+'</button>').join('')+'</div>'+
       '<div class="album-total" role="status"></div></div><div class="v-memories"></div>';
     const query=section.querySelector('input'),list=section.querySelector('.v-memories');
@@ -603,7 +592,12 @@ window.Visitors=(()=>{
   }
   const sources={shaker:'max',table:'marlo',portrait:'vernon',moon:'rene'};
   root.addEventListener('click',e=>{
-    const b=e.target.closest('[data-visit]');if(e.defaultPrevented||!b||page||ledger||dialogue||Mnemonica.isOpen())return;
+    if(e.defaultPrevented||page||ledger||dialogue||Mnemonica.isOpen())return;
+    if(scene==='tavern'&&e.target.closest('[data-pal=fox]')){
+      if(!plan().cast.length)talk('fox');
+      return;
+    }
+    const b=e.target.closest('[data-visit]');if(!b)return;
     const cmd=b.dataset.visit;
     chime();
     if(cmd==='machine')play('machine');
@@ -611,7 +605,7 @@ window.Visitors=(()=>{
     else if(sources[cmd])talk(sources[cmd],cmd);
     else talk(cmd);
   });
-  document.addEventListener('cottage:scene',paint);
+  document.addEventListener('cottage:scene',()=>paint());
   document.addEventListener('cottage:panel',e=>{remember(e.detail.id);if(!e.detail.id)tick();});
   document.addEventListener('cottage:rehearsal',()=>remember('rehearsal'));
   document.addEventListener('cottage:restored',()=>{
@@ -623,7 +617,8 @@ window.Visitors=(()=>{
     tick();
   });
   document.addEventListener('visibilitychange',tick);
-  setInterval(tick,30000);
+  window.addEventListener('focus',tick);
+  window.addEventListener('pageshow',tick);
   if(!get(stateKey).first)save();
   return {back,portraits,openBook};
 })();

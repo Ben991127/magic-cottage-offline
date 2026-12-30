@@ -146,7 +146,7 @@ window.CottageChats=(()=>{
     if(!tag)return true;
     if(tag[0]==='#')return c.has(tag.slice(1));
     if(tag[0]==='+')return c.here(tag.slice(1));
-    if(tag==='night')return c.hour>=19||c.hour<5;
+    if(tag==='night')return c.hour>=18||c.hour<5;
     if(tag==='morning')return c.hour>=5&&c.hour<11;
     if(tag==='practice')return c.recent('rehearsal')||c.recent('bar');
     return c.recent(tag);

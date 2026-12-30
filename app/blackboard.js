@@ -129,9 +129,7 @@ const blackboard=(()=>{
   function init(){
     lastDay=deskData.day(new Date());
     const check=()=>{if(lastDay!==deskData.day(new Date())) update();};
-    window.addEventListener('focus',check);
-    document.addEventListener('visibilitychange',check);
-    setInterval(check,15000);
+    document.addEventListener('cottage:clock',check);
   }
   return {init,summary,panel,mount,update,back};
 })();

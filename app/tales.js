@@ -8,7 +8,7 @@ window.CottageTales=(()=>{
       const at=s.indexOf('>');
       return at<0?[cast[0],s]:[s.slice(0,at),s.slice(at+1)];
     });
-    prop=prop||(kind==='相遇'?'book':kind==='心得'?'cards':'coffee');
+    prop=prop??(kind==='相遇'?'book':kind==='心得'?'cards':'coffee');
     tales.set(key,{key,cast,title,keywords,lines,after,kind,prop});
   }
   const e=(...args)=>put(args.shift(),'elmsley',...args);
@@ -64,6 +64,12 @@ window.CottageTales=(()=>{
   ed('EM5','多放一张会怎样','Roy Walton 罗伊 沃尔顿 Collectors 收藏家','Roy Walton 的《Collectors》用了三张 K。中间刚好有两个空，夹住一张 Joker 和一张选牌。|要是有三个人选牌呢？|我用了四张 A。现在有三个空，一个人占一个。','心得');
   ed('EM6','星期六的柜台','Baer Treasure Chest Arcade Dreams 模具','平日我做工具和模具。六十年代的星期六下午，我也在芝加哥 Baer’s Treasure Chest 的柜台后面给人变魔术。|你觉得那些小道具便宜？那就更有意思了。|买过它的人知道里面有什么，还能不能把他骗过？');
   ed('EM7','只吃过一次的晚饭','For Marlo David Regal','David Regal 和我就见过那一次。来之前，他特地在旅馆里想了一个小叠牌节目。|几张牌里，有一张会自己跑到另一边去。后来他把这套魔术写下来，名字叫《For Marlo》。|原本只是两个人吃顿饭，结果我们聊了五个钟头的魔术。');
+  // Original bar stories. Use the regular album and bookmark system, but
+  // keep the pour on screen and leave them out of the magicians' rotation.
+  put('foxIce','fox','消失的冰块','酒杯 时间','今儿总算轮到我给你变一个了。|看好，杯里的冰块，我一根手指都不碰，就能让它消失。|……你赶时间吗？','','故事','');
+  put('foxLemons','fox','第三颗柠檬','教授 柠檬','嘘，趁教授没来，我数数柠檬。|一、二、三。好，都在。|奇怪，昨晚我明明只买了两个。','','故事','');
+  put('foxAces','fox','切出四张 A','切牌 胶带','昨晚有位客人教我切出四张 A。|今早一试，倒是四张都切出来了。|就是……这副牌得赔人家。你有胶带吗？','','故事','');
+
   // Zero means finished in existing saves. Use -1 for the first, still open
   // line so a visitor can leave and return before tapping even once.
   function validPage(page,tale){
@@ -120,5 +126,12 @@ window.CottageTales=(()=>{
     c.flag('lastTale_'+id,tale.key);
     return read(c,tale);
   }
-  return {tales,started,eligible,next,revisit};
+  async function bartender(c){
+    const options=eligible(c,'fox');
+    const last=options.findIndex(t=>t.key===c.read('lastTale_fox'));
+    const story=options.find(t=>pending(c,t))||options.find(t=>!c.has(t.key))||options[(last+1)%options.length];
+    await read(c,story);
+    c.flag('lastTale_fox',story.key);
+  }
+  return {tales,started,eligible,next,revisit,bartender};
 })();

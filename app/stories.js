@@ -33,7 +33,7 @@ window.VisitorStories=(()=>{
   function pool(c,id){
     const flags={scarfUpstairs:c.read('scarfUpstairs')};
     const last=c.read('lastAct_'+id);
-    return Object.keys(programmes[id]).filter(k=>available(k,flags)).map(key=>({
+    return Object.keys(programmes[id]).filter(k=>available(k,flags)&&(k!=='moon'||c.night!==false)).map(key=>({
       key,weight:(c.has(key)?2:6)*(key===last ? .5 : 1)
     }));
   }
@@ -299,12 +299,14 @@ window.VisitorStories=(()=>{
 
   // René Lavand
   async function moon(c){
-    const present=c.here('rene');
-    await tell(c,c.at('garden')?'长椅旁边，杯子的影子悄悄伸长。抬起头，月亮刚好落在杯沿。':'墙上先有一只杯子的影子。窗外，月亮刚好落在杯沿。','moon');
+    const memory=c.night===false;
+    const present=memory||c.here('rene');
+    await tell(c,memory?'你想起那天夜里，René 坐在长椅上，月亮刚好落在杯沿。':c.at('garden')?'长椅旁边，杯子的影子悄悄伸长。抬起头，月亮刚好落在杯沿。':'墙上先有一只杯子的影子。窗外，月亮刚好落在杯沿。','moon');
     if(present) await c.say('rene','酒杯里有一位客人，地上还有一位。今晚算上我，几个人？','moon');
     const choice=await c.choose('narrator','你在杯边数到了几位？',['一位','两位','三位'],'moon');
     await tell(c,['月亮也赴约了。再看看脚下，那位一直没出声。','月亮到了，影子也在。别把举杯的人漏了。','举杯邀明月，对影成三人。'][choice],'moon');
-    c.flag('moonSeen',c.day);
+    if(memory)return;
+    c.flag('moonSeen',c.evening);
     c.earn('moon','对影成三人','René 请来了月亮和影子。前院的小黑板上留着一首诗。');
     await tell(c,c.at('garden')?'李白的《月下独酌》，就在今天的小黑板上。':'回前院看看，René 给小黑板留了一首李白的《月下独酌》。','moon');
   }
@@ -350,6 +352,7 @@ window.VisitorStories=(()=>{
     if(c.source('moon')) return moon(c);
     if(c.source('table')) return c.here('marlo')?coffee(c):emptyTable(c);
     if(c.source('portrait')) return c.here('vernon')?silhouette(c):emptyPortrait(c);
+    if(id==='fox')return CottageTales.bartender(c);
     if(id==='gathering')return gathering(c);
     if(Object.prototype.hasOwnProperty.call(programmes,id))return encounter(c,id);
   }

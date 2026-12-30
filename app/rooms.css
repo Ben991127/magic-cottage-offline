@@ -47,10 +47,15 @@ html:not(.computer) #cottage {width:min(100%,54vh)}
   font-size:min(3.08vw,1.45vh);line-height:1.29;letter-spacing:.02em;
 }
 
-/* The two courtyard paintings use the same 852 x 1846 facade. Both already
-   have dark glass, so fade in warm panes only when the floor has focus. */
-#cottage.outside {--facade:url("assets/visitors/garden.png")}
-#cottage.outside.v-moon {--facade:url("assets/visitors/night.png");background-color:#034359}
+/* The two courtyard paintings share the same 852 x 1846 facade. */
+#cottage.outside {
+  --garden:url("assets/visitors/garden.png");
+  --facade:var(--garden);
+}
+#cottage.outside:is(.v-moon,[data-period=night],[data-period=late]) {
+  --facade:url("assets/visitors/night.png");
+  background-color:#034359;
+}
 .outside .world {bottom:0}
 .outside .world:after {display:none}
 .outside .board {left:5%;bottom:3.7%}
@@ -58,11 +63,14 @@ html:not(.computer) #cottage {width:min(100%,54vh)}
 .outside .at-study {--start:32.5%;--size:9%}
 .outside .at-tavern {--start:41.5%;--size:19.5%}
 .outside .haze {left:25.6%;top:20.6%;width:4.7%;height:2.9%}
-.outside.v-moon .haze:before,.outside.v-moon .haze:after {background:#b194f0}
+.outside:is(.v-moon,[data-period=night],[data-period=late]) .haze:before,
+.outside:is(.v-moon,[data-period=night],[data-period=late]) .haze:after {background:#b194f0}
 .outside .house-light :is(.pane,.round-pane) {
   background:linear-gradient(135deg,#ffe878,#ffae12 56%,#f88905);
-  box-shadow:inset 0 0 5px #cc530d,0 0 12px #ffbd2a95;opacity:0;
+  box-shadow:inset 0 0 5px #cc530d,0 0 12px #ffbd2a95;opacity:var(--window-light,0);
 }
+.outside[data-period=dusk] .pane {--window-light:.62}
+.outside[data-period=night] .house-light {--window-light:.77}
 .outside .round-pane {left:45%;top:25.46%;width:9.7%;height:4.37%}
 .outside .pane {top:35.28%;width:9.25%;height:4.24%}
 .outside .left-pane {left:32.2%}
@@ -94,7 +102,9 @@ html:not(.computer) #cottage {width:min(100%,54vh)}
   content:"";position:absolute;inset:0;
   background:url("assets/courtyard.svg") center/100% 100% no-repeat;
 }
-.computer #cottage.outside.v-moon:before {background-image:url("assets/visitors/courtyard-night.svg")}
+.computer #cottage.outside:is(.v-moon,[data-period=night],[data-period=late]):before {
+  background-image:url("assets/visitors/courtyard-night.svg");
+}
 .computer #cottage.outside .world {
   inset:74.5% auto auto 26.5%;height:min(150cqh,116.5cqw);width:min(72cqh,54cqw);
   translate:-50% -60.7%;
@@ -122,9 +132,123 @@ html:not(.computer) #cottage {width:min(100%,54vh)}
     32.75% 24.5%,37.7% 24.5%,46.65% 19.3%,46.65% 18.6%);
 }
 .computer #cottage.outside .world:before {inset:59% 16% auto;width:68%;height:2.4%}
-.computer #cottage.outside.v-moon .world:after {
+.computer #cottage.outside:is(.v-moon,[data-period=night],[data-period=late]) .world:after {
   content:"";position:absolute;display:block;inset:0;pointer-events:none;
   background:var(--facade) center/100% 100% no-repeat;
   translate:0 2.5%;
+  clip-path:ellipse(13% 6.24% at 80.55% 15.2%);
   mask-image:radial-gradient(ellipse 13% 6.24% at 80.55% 15.2%,black 56%,transparent);
 }
+
+/* On phones the moonlit painting fills the whole yard. Cover the guest and
+   his long shadow with the empty daytime lawn, then restore the wooden seat.
+   Desktop already clips the empty bench out of the daytime painting. */
+html:not(.computer) .outside:is([data-period=night],[data-period=late]):not(.v-moon) .world {
+  background:var(--facade) center/100% 100% no-repeat;
+}
+html:not(.computer) .outside:is([data-period=night],[data-period=late]):not(.v-moon) .world:before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#06263833 60%,#0155626b 62%,#126775 64.5%,#08596a 69%,#01465b 74%),
+    linear-gradient(#005969,#005969),var(--garden) center/100% 100% no-repeat;
+  background-blend-mode:normal,color;
+  clip-path:polygon(5% 55.25%,19.8% 55.25%,19.8% 56.61%,25.84% 56.61%,25.84% 58.8%,
+    23.2% 59.32%,22.6% 61.06%,25% 62.7%,33% 65%,30% 73.5%,0 77%,0 57%);
+  mask-image:radial-gradient(ellipse 21% 12.1% at 11.5% 64.25%,black 87%,transparent);
+}
+html:not(.computer) .outside:is([data-period=night],[data-period=late]):not(.v-moon) .art {
+  position:relative;animation:none;
+  /* Keep the bench, three flowers and the brickwork behind the coffee cup. */
+  clip-path:polygon(3.2% 58%,18.7% 57.75%,19.1% 60.46%,22% 60.9%,22% 61.7%,
+    21.2% 61.8%,21.2% 63.45%,18.2% 63.45%,18.2% 62.95%,15.6% 62.95%,15.6% 62.13%,
+    10% 62.3%,10% 63.8%,6.3% 63.8%,6.3% 63.16%,3.6% 63.16%,3% 60.7%,3.4% 60.4%,3.2% 58%,
+    8% 57.2%,8% 56.8%,8.7% 56.5%,10.1% 56.5%,10.9% 56.8%,10.9% 57.4%,10.1% 57.7%,8.7% 57.7%,8% 57.2%,
+    11.9% 55.7%,12.7% 55.1%,14% 55.1%,14.9% 55.5%,14.9% 56.1%,14.2% 56.5%,12.7% 56.5%,11.9% 55.7%,
+    15.7% 56.5%,16.4% 56%,17.4% 56%,18% 56.5%,17.4% 56.9%,16.4% 56.9%,15.7% 56.5%,
+    19.7% 56.6%,25.8% 56.6%,25.8% 58.8%,24% 58.8%,22% 59.3%,19.7% 59.3%,19.7% 56.6%,
+    15.7% 56.5%,11.9% 55.7%,8% 57.2%,3.2% 58%);
+  filter:brightness(.8);
+}
+
+/* Light falls on the illustration only. The blackboard, controls and
+   dialogue keep the same contrast at every hour. */
+/* Keep the painted clouds and chimney smoke in a blue daytime sky. */
+html:not(.computer) .outside[data-period=day] .world:after {
+  content:"";display:block;position:absolute;inset:0;pointer-events:none;
+  mix-blend-mode:color;
+  background:linear-gradient(#53adff,#70ccff 16%,#abe5ff 28%,#fff3ca 35%,transparent 38%);
+  clip-path:polygon(0 0,100% 0,100% 38%,83% 38%,80% 35%,
+    53% 19.5%,52% 17.7%,48% 17.7%,46.5% 19.5%,37.5% 24.5%,33% 24.5%,33% 22.8%,34.2% 22.8%,34.2% 20.7%,
+    21.6% 20.7%,21.6% 22.8%,23.1% 22.8%,23.1% 26%,19% 31.5%,17% 36%,16% 38%,0 38%);
+}
+.computer #cottage.outside[data-period=day]:before {
+  background-image:linear-gradient(#53adff,#90d9ff 23%,#fff3ca 40%,transparent 50%),url("assets/courtyard.svg");
+  background-blend-mode:color;
+}
+.outside[data-period=day] .world:not([data-focus=study]) .house-light .pane,
+.outside[data-period=day] .world:not([data-focus=attic]) .house-light .round-pane {
+  --window-light:.78;background:linear-gradient(145deg,#92c4d8,#fff5c4);box-shadow:inset 0 2px 5px #70471588;
+}
+
+.outside[data-period=dawn] {
+  --sky:radial-gradient(ellipse 47% 24% at 13% 29%,#fff1b580,transparent),
+    linear-gradient(#8ad5f5de,#f6ded080 20%,#ffe9a51a 40%,transparent 70%);
+}
+.outside[data-period=dusk] {
+  --sky:radial-gradient(ellipse 46% 22% at 87% 31%,#ffdb66aa,transparent),
+    linear-gradient(#7626508f,#ff952642 32%,transparent 47%,#96214855);
+}
+html:not(.computer) .outside:is([data-period=dawn],[data-period=dusk]):not(.v-moon) .world:after,
+.computer #cottage.outside:is([data-period=dawn],[data-period=dusk]):not(.v-moon):after {
+  content:"";display:block;position:absolute;inset:0;pointer-events:none;background:var(--sky);
+}
+.computer #cottage.outside:is([data-period=dawn],[data-period=dusk]):not(.v-moon):after {z-index:-1}
+.computer #cottage.outside:before {z-index:-2}
+.outside:is([data-period=dusk],[data-period=night],[data-period=late]) .house-light:after {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 14% 7% at 30% 51%,#ffe5757a,transparent),
+    radial-gradient(ellipse 14% 7% at 70% 51%,#ffe5757a,transparent);
+}
+.computer .outside:is([data-period=night],[data-period=late]):not(.v-moon) .art {
+  filter:saturate(.83) brightness(.91);
+}
+.computer #cottage.outside[data-period=late]:before,
+.outside[data-period=late] .world {filter:brightness(.75)}
+
+/* Room art has its own fixed lamps and windows. Anchor the halos to those
+   lights, keeping tabletops, animals and visiting magicians interactive. */
+.indoor.tavern {--lamp:50.7% 11.2%;--window:79.5% 70.8%}
+.indoor.study {--lamp:81.2% 12.3%;--window:47.6% 15.1%}
+.indoor.attic {--lamp:78% 11%;--window:49.6% 10.6%}
+.indoor[data-period=dawn] {--sky:linear-gradient(#a3cbe3,#ffc49d 82%)}
+.indoor[data-period=day] {--sky:linear-gradient(#75caff,#ffedb5)}
+.indoor[data-period=dusk] {--sky:linear-gradient(#9e4367,#ff9721 82%)}
+/* Only replace the stars behind the glass. Leave the wooden crossbars,
+   round frame and potted plant untouched. */
+.indoor:is(.attic,.study):is([data-period=dawn],[data-period=day],[data-period=dusk]) .world:before {
+  content:"";position:absolute;pointer-events:none;
+  background:var(--sky);box-shadow:inset 0 1vh 1vh #75211740;
+}
+.attic .world:before {
+  left:41.1%;top:6.54%;width:17.38%;height:8.15%;border-radius:50%;
+  clip-path:polygon(42% 43%,0 43%,0 0,42% 0,42% 43%,58% 43%,58% 0,100% 0,100% 43%,58% 43%,
+    58% 60%,100% 60%,100% 100%,58% 100%,58% 60%,42% 60%,42% 100%,0 100%,0 60%,42% 60%,58% 60%,58% 43%);
+}
+.study .world:before {
+  left:39.8%;top:11.54%;width:15.4%;height:7.4%;
+  clip-path:polygon(44% 43%,0 43%,0 0,44% 0,44% 43%,58% 43%,58% 0,100% 0,100% 43%,58% 43%,
+    58% 59%,100% 59%,100% 100%,58% 100%,58% 59%,44% 59%,44% 100%,34% 100%,
+    34% 88%,38% 81%,38% 71%,32% 66%,22% 66%,15% 72%,7% 68%,0 68%,0 59%,44% 59%,58% 59%,58% 43%);
+}
+.indoor[data-period=dawn] {--glass:#fff3cb66;--halo:#ffe18a2b;--shade:#f8d69617}
+.indoor[data-period=dusk] {--glass:#ff91377a;--halo:#ffcd628c;--shade:#9830442e}
+.indoor[data-period=night] {--glass:#9187fd42;--halo:#ffe8868c;--shade:#24195640}
+.indoor[data-period=late] {--glass:#7d89fa4d;--halo:#ffdb70b0;--shade:#19144269}
+.indoor.tavern {--glass:var(--halo)}
+.indoor[data-period]:not([data-period=day]) .world:after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 24% 11% at var(--lamp),var(--halo),transparent),
+    radial-gradient(ellipse 33% 16% at var(--window),var(--glass),transparent),
+    linear-gradient(transparent 10%,var(--shade) 46%,transparent 72%,var(--shade));
+  box-shadow:inset 0 0 12vh var(--shade);
+}
+.computer #cottage.indoor[data-period]:not([data-period=day]) {box-shadow:inset 0 0 0 100vw var(--shade)}
