@@ -2,17 +2,17 @@
 
 魔法小屋是给魔术爱好者用的离线笔记和排练工具，支持安卓和 Windows。作者为超加飞。
 
-## 下载单机版 v0.23
+## 下载单机版 v0.27
 
-[![安卓下载 APK](art/download-android.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.23/MagicCottage-Offline-v0.23.apk)
-[![Windows 下载 EXE](art/download-windows.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.23/MagicCottage-Offline-v0.23-Windows.exe)
+[![安卓下载 APK](art/download-android.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.27/MagicCottage-Offline-v0.27.apk)
+[![Windows 下载 EXE](art/download-windows.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.27/MagicCottage-Offline-v0.27-Windows.exe)
 
-[下载完整 ZIP（含安卓、Windows 和中文说明）](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.23/MagicCottage-Offline-v0.23.zip) · [查看本版更新说明](https://github.com/Ben991127/magic-cottage-offline/releases/tag/v0.23) · [查看所有版本](https://github.com/Ben991127/magic-cottage-offline/releases)
+[下载完整 ZIP（含安卓、Windows 和中文说明）](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.27/MagicCottage-Offline-v0.27.zip) · [查看本版更新说明](https://github.com/Ben991127/magic-cottage-offline/releases/tag/v0.27) · [查看所有版本](https://github.com/Ben991127/magic-cottage-offline/releases)
 
 - **安卓 8 及以上**　下载 APK 后打开文件，按手机提示安装。
 - **64 位 Windows**　双击 EXE 即可使用，无需安装 Python。浏览器打开后，请保留启动窗口。
 
-无需登录。笔记保存在当前设备，换机或卸载前请先导出备份。
+无需登录，笔记保存在当前设备。**从 v0.23 升级**前，建议在「设置 → 备份与恢复」导出完整备份。安卓请直接覆盖安装，保留原应用。Windows 请先关闭旧版网页和启动窗口，再运行新版，继续使用原来的浏览器和用户配置。
 
 ## 从 v0.23 到 v0.27
 
