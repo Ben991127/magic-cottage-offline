@@ -4,13 +4,15 @@
 
 ## 下载单机版
 
-[![安卓下载 APK](art/download-android.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28/MagicCottage-Offline-v0.28.apk)
-[![Windows 下载 EXE](art/download-windows.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28/MagicCottage-Offline-v0.28-Windows.exe)
+[![安卓下载 APK](art/download-android.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28-build31/MagicCottage-Offline-v0.28.apk)
+[![Windows 下载 EXE](art/download-windows.svg)](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28-build31/MagicCottage-Offline-v0.28-Windows.exe)
 [![iOS 和 iPadOS 试用 TestFlight](art/download-ios.svg)](https://testflight.apple.com/join/rhwntzWf)
 
-### 安卓和 Windows · v0.28
+### 安卓和 Windows · v0.28 Build 31
 
-[下载完整 ZIP（含安卓、Windows 和中文说明）](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28/MagicCottage-Offline-v0.28.zip) · [查看本版更新说明](https://github.com/Ben991127/magic-cottage-offline/releases/tag/v0.28) · [查看所有版本](https://github.com/Ben991127/magic-cottage-offline/releases)
+[下载完整 ZIP（含安卓、Windows 和中文说明）](https://github.com/Ben991127/magic-cottage-offline/releases/download/v0.28-build31/MagicCottage-Offline-v0.28.zip) · [查看本版更新说明](https://github.com/Ben991127/magic-cottage-offline/releases/tag/v0.28-build31) · [查看所有版本](https://github.com/Ben991127/magic-cottage-offline/releases)
+
+这次更新沿用 v0.28 的文件名。安装后打开小屋的「设置」，看到 **Build 31** 就是新版。
 
 - **安卓 8 及以上**　下载 APK 后打开文件，按手机提示安装。
 - **64 位 Windows**　双击 EXE 即可使用，无需安装 Python。浏览器打开后，请保留启动窗口。
@@ -25,12 +27,19 @@
 
 感谢 Robert Wang 的支持！
 
+## Build 31 · Tom 接手了酒馆吧台
+
+黄昏后去一楼，狐狸酒保也许正坐在吧台外面。这次轮到他当客人了。点一下吧台里的 **Tom Mullica**，听他聊聊调酒学校的毕业证，或是看看你选的牌怎么跑进了苹果里。
+
+- Tom 是小屋的第八位魔术师。他带来五个节目、十则故事和五段魔术心得。夜里多去几次，还有机会看到《香烟与餐巾纸》。
+- Tom、狐狸和 Vernon 都换上了新的酒馆形象。在「设置 → 访客簿 → 纪念册」里选 Tom，就能接着听上次的故事，或重演看过的节目。
+
 ## v0.28 · 小屋的一天
 
 清晨来，二楼窗边也许有人在数牌。午后再来，Vernon 可能正向狐狸借铜杯。到了深夜，阁楼的灯熄了，酒馆还为你留着一盏。
 
 - **前院和楼里都跟着本地时间走。** 清晨 5 点天色转亮，7 点是白天，下午 4 点迎来晚霞，傍晚 6 点月亮升起，夜里 11 点进入深夜。和 René 看过月亮，黑板上的诗会留到清晨 5 点。
-- **七位魔术师各有作息。** 有人早来早走，有人爱留到深夜。开着自动来访时，整栋小屋都没有魔术师的时间最长一小时。想见谁，随时可以从访客簿邀请他。
+- **魔术师各有作息。** 有人早来早走，有人爱留到深夜。开着自动来访时，整栋小屋都没有魔术师的时间最长一小时。想见谁，随时可以从访客簿邀请他。
 - **狐狸酒保也有故事。** 碰上魔术师们都不在，去一楼点点他。三段新故事都能在「访客簿 → 纪念册」里按「狐狸酒保」筛选，听到一半可以接着听，喜欢的还可以点星星收藏。
 - **小屋休息时，时钟也能休息。** 访客和小黑板共用一个定时器，按下一次变化安排检查。页面隐藏时暂停，回到前台立即校时。
 
@@ -78,7 +87,7 @@
 | 一楼 · 酒馆 | Dai Vernon | 三杯球、胜利者、六环默演《银环交响曲》 |
 | 一楼 · 酒馆 | Ed Marlo | 切四 A、Tilt、Dribble Pass |
 | 一楼 · 酒馆 | René Lavand | 三颗面包球、油与水 |
-| 一楼 · 酒馆 | Tom Mullica（Build 31 源码） | 听话的杯垫、苹果里的扑克牌、狐狸的一杯酒、退休的兔子、香烟与餐巾纸 |
+| 一楼 · 酒馆 | Tom Mullica | 听话的杯垫、苹果里的扑克牌、狐狸的一杯酒、退休的兔子、香烟与餐巾纸 |
 | 二楼 · 杂物间 | Juan Tamariz | 小红车、任意牌任意位置 |
 | 二楼 · 杂物间 | Alex Elmsley | 四张牌的魔术、Dazzle、双掌之间 |
 | 三楼 · 藏书阁 | Max Maven | 四张牌的 B’Wave、看不见的零钱、黑球 |
@@ -93,8 +102,6 @@
 - **藏书阁**可以添加本地书籍，保存阅读进度和笔记。
 
 ## 从源码运行
-
-当前源码为 **v0.28 Build 31**，上方安卓和 Windows 的 v0.28 下载包为 **Build 29**。在 Build 31 里，黄昏后去一楼吧台找 Tom Mullica，点他可能听到一段往事，也可能遇上一场魔术。
 
 安装 Python 3.11 或更高版本后，在仓库根目录执行下面的命令。直接运行源码只需 Python 标准库。
 
