@@ -10,6 +10,7 @@ assets/paper.svg
 assets/visitors/attic.png
 assets/visitors/courtyard-night.svg
 assets/visitors/elmsley.png
+assets/visitors/fox-seated.png
 assets/visitors/friends.png
 assets/visitors/garden.png
 assets/visitors/interiors.png
@@ -21,6 +22,10 @@ assets/visitors/sky.svg
 assets/visitors/study.png
 assets/visitors/tavern.png
 assets/visitors/theatre.svg
+assets/visitors/tom-duke.png
+assets/visitors/tom-smoke.png
+assets/visitors/tom.png
+assets/visitors/vernon-seated.png
 assets/visitors/vernon-standing.png
 assets/visitors/wood.svg
 backup-file.js
@@ -83,6 +88,10 @@ stories.js
 tales.js
 timeline.css
 timeline.js
+tom-acts.css
+tom-acts.js
+tom-bar.js
+tom.css
 trick-table.js
 vendor/LICENSE_OPENJPEG.txt
 vendor/LICENSE_PDFJS_OPENJPEG.txt

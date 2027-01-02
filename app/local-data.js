@@ -4,6 +4,7 @@
 // never has to copy its library or songs just to open the new app.
 const KEY='magic-cottage.offline.v1';
 const appVersion='0.28';
+const appBuild=31;
 // Inlined into the standalone local-data.js. Save only these three JSON records,
 // preserving the distinction between a missing key and an empty record.
 const visitorStorage=(()=>{

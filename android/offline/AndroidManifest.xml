@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="studio.magiccottage.offline" android:versionCode="29" android:versionName="0.28">
+    package="studio.magiccottage.offline" android:versionCode="31" android:versionName="0.28">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <application android:label="魔法小屋·单机版" android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon">

@@ -1,0 +1,90 @@
+/* Keep the action button in the same coordinate space as the illustration. */
+.vc-mat .vp-scene.tm-mat{
+  width:94%;height:auto;aspect-ratio:8/3;max-height:96%;
+}
+.tm-touch{
+  position:absolute;top:1%;height:98%;border:0;padding:0;border-radius:12%;
+  background:transparent;box-shadow:none;pointer-events:auto;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
+.tm-touch:is(:active,:hover,:focus-visible){
+  outline:2px solid #ffe297;outline-offset:-2px;box-shadow:0 0 8px #ffcf8c88;background:#ffedb014
+}
+/* 362px square cels, all drawn down to the same counter edge. Moving
+   one sheet keeps the embers registered to the hands even when skipped. */
+.v-closeup[data-figure=tom-smoke]{--ratio:1.06;--tm-finale:3.8s}
+.v-closeup[data-figure=tom-smoke] .vc-actor{bottom:calc(var(--portrait-height) * -.05);height:auto}
+.tm-performance{aspect-ratio:1}
+.tm-reel{position:absolute;inset:0 auto auto 0;width:400%;height:300%}
+.tm-reel img,.tm-reel svg{position:absolute;inset:0;width:100%;height:100%}
+.tm-wisp{stroke:#fff4df;opacity:.56;transform-origin:0 0}
+[data-trick=tmTwo] .tm-reel{transform:translate(-25%,0)}
+[data-trick=tmMany] .tm-reel{transform:translate(-75%,0)}
+[data-trick=tmSmokeBite] .tm-reel{transform:translate(-25%,-33.333333%)}
+[data-trick=tmNapkin] .tm-reel{transform:translate(0,-66.666667%)}
+[data-trick=tmVanish] .tm-reel{transform:translate(-75%,-66.666667%)}
+[data-vignette=tmVanish] .tm-napkin{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .tm-slide{animation:tm-slide .72s steps(16) both}
+  .tm-back{animation:tm-slide 1.02s steps(22) both;--dx:-37px;--dy:-15px}
+  .tm-split-left,.tm-split-right{animation:tm-split .52s steps(10) both}
+  .tm-split-left{--dx:27px;--angle:12deg}
+  .tm-split-right{--dx:-27px;--angle:-12deg}
+  [data-vignette^="tmReveal"] :is(.tm-split-left,.tm-split-right){animation:none}
+  .tm-unfold{animation:tm-unfold .65s steps(10) both}
+  .tm-open{animation:tm-open .52s steps(9) both}
+  .tm-out{animation:tm-out .75s steps(12) both}
+  [data-trick=tmOne] .tm-reel svg>g:nth-child(1),
+  [data-trick=tmTwo] .tm-reel svg>g:nth-child(2),
+  [data-trick=tmMany] .tm-reel svg>g:nth-child(4){--pulse:tm-glow;--drift:tm-drift}
+  .tm-heat{animation:var(--pulse,none) .83s ease-in-out infinite alternate}
+  .tm-wisp{animation:var(--drift,none) 2.2s ease-in-out infinite}
+  .tm-lit>g:last-child:not(:only-of-type)>.tm-wisp{animation-delay:-1.15s}
+  [data-trick=tmMany] .tm-reel{animation:tm-multiply .86s steps(1,end) both}
+  [data-trick=tmVanish] .tm-reel{animation:tm-finale var(--tm-finale) steps(1,end) both}
+  [data-vignette=tmVanish] .tm-napkin{animation:tm-draw var(--tm-finale) linear both}
+  [data-vignette=tmVanish] .tm-sparkle{animation:tm-applause var(--tm-finale) linear both}
+  @keyframes tm-slide{
+    from{transform:translate(var(--dx,37px),var(--dy,15px))}
+    to{transform:translate(0,0)}
+  }
+  @keyframes tm-split{from{transform:translateX(var(--dx)) rotate(var(--angle))}}
+  @keyframes tm-unfold{
+    0%{transform:scale(.7,.38)}40%{transform:scale(1,.45)}
+    55%{transform:scale(.14,.5)}88%{transform:scale(1.08)}
+  }
+  @keyframes tm-open{from{transform:scaleY(.2)}65%{transform:scaleY(1.12)}}
+  @keyframes tm-out{
+    from{opacity:0;transform:translate(var(--dx),-7px) scale(.35)}
+    30%{opacity:1;transform:translate(var(--dx),-16px) scale(.48)}
+    86%{transform:translate(0,-1px) scale(1.03)}
+  }
+  @keyframes tm-glow{to{opacity:.62}}
+  @keyframes tm-drift{
+    0%,100%{opacity:.22;transform:skewX(6deg) scaleY(.72)}
+    50%{opacity:.72;transform:skewX(-5deg) scaleY(1.08)}
+  }
+  @keyframes tm-multiply{
+    0%{transform:translate(-25%,0)}
+    19%{transform:translate(-50%,0)}
+    72%,100%{transform:translate(-75%,0)}
+  }
+  @keyframes tm-finale{
+    0%{transform:translate(-75%,0)}
+    5%{transform:translate(0,-33.333333%)}
+    14%{transform:translate(-25%,-33.333333%)}
+    26%{transform:translate(-50%,-33.333333%)}
+    39%{transform:translate(-75%,-33.333333%)}
+    51%{transform:translate(0,-66.666667%)}
+    63%{transform:translate(-25%,-66.666667%)}
+    75%{transform:translate(-50%,-66.666667%)}
+    89%,100%{transform:translate(-75%,-66.666667%)}
+  }
+  /* The napkin moves from the box to Tom's hand at frame 8. */
+  @keyframes tm-draw{
+    0%,32%{opacity:1;transform:none}
+    38%{opacity:1;transform:translate(5px,-9px) rotate(12deg)}
+    39%,100%{opacity:0;transform:translate(6px,-10px)}
+  }
+  @keyframes tm-applause{0%,88%{opacity:0}92%,100%{opacity:1}}
+}

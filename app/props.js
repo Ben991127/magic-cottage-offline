@@ -235,6 +235,12 @@ window.VisitorProps=(()=>{
     const figure=document.createElement('span');
     figure.className='vp-scene';
     figure.dataset.vignette=key;
+    if(key.startsWith('tm')){
+      if(!TomBar.show(figure,key)&&!TomActs.show(figure,key)){el.replaceChildren();return;}
+      el.replaceChildren(figure);
+      window.Visitors?.portraits?.(figure);
+      return;
+    }
     if(BreadTrick.show(figure,key)||SpanishActs.show(figure,key)||VernonActs.show(figure,key)||
        MavenActs.show(figure,key)||CardTable.show(figure,key)||
        ElmsleyActs.show(figure,key)||PalmsAct.show(figure,key)){

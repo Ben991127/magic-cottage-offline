@@ -5,12 +5,13 @@
 .v-trigger>*{pointer-events:none}
 .v-cel{display:block;position:relative;width:100%;overflow:hidden;pointer-events:none}
 .v-cel img{position:absolute;max-width:none;display:block;user-select:none}
+.v-cel.v-single img{inset:0;width:100%;height:100%;object-fit:contain}
 .v-person,.v-table,.v-violin{filter:drop-shadow(1px 3px 1px #39150155)}
 .v-layer .v-person{transform-origin:center bottom;transition:filter .2s;z-index:3;border-radius:45% 45% 20% 20%}
 .v-layer .v-person:active,.v-person.v-speaking,.v-layer button:hover{filter:drop-shadow(0 0 4px #ffce6b) brightness(1.07)}
 .v-person.v-speaking:not(.v-elmsley){animation:v-nod .34s steps(4)}
 .v-alternate{display:none;position:absolute;inset:0}
-.v-person:is(.v-vernon,.v-marlo):is(.v-speaking,:active)>.v-cel{visibility:hidden}
+.v-person:is(.v-vernon,.v-marlo):is(.v-speaking,:active)>.v-cel:not(.v-single){visibility:hidden}
 .v-person:is(.v-speaking,:active)>.v-alternate{display:block}
 .v-bubble{position:absolute;right:-3%;top:-2px;display:none;font:bold 12px/1 monospace;letter-spacing:1px;
  color:#552212;background:#fff3cd;border-radius:6px;padding:1px 4px 2px 5px;border:2px solid #512315;box-shadow:0 2px #a05b33}

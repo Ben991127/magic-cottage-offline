@@ -23,13 +23,13 @@ try {
     $apk = "dist/MagicCottage-Offline-v$version-debug.apk"
     # Never include arbitrary files copied into the web directory.
     $assets = Get-Content -Encoding UTF8 -LiteralPath 'assets.txt'
-    foreach ($path in $web,"$web/assets","$web/vendor") {
+    foreach ($path in $web,"$web/assets","$web/assets/visitors","$web/vendor") {
         if ((Get-Item -LiteralPath $path).Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
             throw "Unexpected link: $path"
         }
     }
     foreach ($name in $assets) {
-        if ($name -cnotmatch '^(?:(?:assets|vendor)/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(css|js|html|txt|png|svg)$') {
+        if ($name -cnotmatch '^(?:(?:assets(?:/visitors)?|vendor)/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(css|js|html|txt|png|svg)$') {
             throw "Unexpected asset path: $name"
         }
         $file = Get-Item -LiteralPath "$web/$name"

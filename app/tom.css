@@ -1,0 +1,58 @@
+/* The puppet portrait is in the guestbook. */
+.v-closeup[data-seat=tom]{--ratio:calc(684 / 882);--felt:#1a6264;--edge:#103039;--desk:#91421c}
+.v-closeup[data-seat=tom] .vc-view{animation:none}
+.v-closeup[data-seat=tom] .v-words{white-space:pre-line}
+.v-souvenir .v-cel{width:14%}
+.tom-shift :is(.fox,.countertop){display:none}
+#cottage.tavern:has(.tom-shift) .jia-stop.away{top:7.7%}
+/* Keep the counter button's centre on unobstructed wood below the mug. */
+.tavern .tom-shift .at-bar{top:30%;width:44%;height:22%;border-radius:0 0 58% 0}
+.tom-shift .at-bar:after{content:'';position:absolute;inset:-32% -19% 48% 0;border-radius:0 70% 35% 0}
+.tom-shift .rb-layer[data-speaking=scarf] .rb-line{right:18%}
+.tom-shift .rb-layer[data-speaking=scarf] .rb-line:after{right:40%}
+/* Trace the near edge of the 898 × 1752 room. Clip Tom, his shadow
+   and his hit area together, independent of the actual screen ratio. */
+.tom-near-rim{position:absolute;inset:0;z-index:3;pointer-events:none;
+  clip-path:polygon(0 0,32% 0,31.4% 31.5%,30% 32.4%,27.8% 33.1%,25% 33.6%,
+  22.3% 33.94%,19.5% 34.15%,16.7% 34.29%,11.1% 34.45%,0 34.45%)}
+.v-layer .v-person.v-tom{left:3.4%;width:22.8%;bottom:64.9%;animation:none}
+.v-tom .v-bubble{right:-18%;top:-4%}
+/* Vernon takes his own stool on the guest side while Tom is on duty. */
+.tom-shift .v-layer .v-vernon{left:3.4%;top:40.25%;bottom:auto;width:min(15.5%,7.55vh);animation:none}
+.tom-shift .v-vernon:before{content:'';position:absolute;left:11%;bottom:-1%;width:84%;height:6%;
+  background:#61220675;border-radius:50%}
+.tom-shift .v-vernon .v-bubble{right:auto;left:88%;top:43%}
+.tom-shift .v-vernon~.v-marlo{width:27.2%;bottom:16%}
+/* Anchor the fox's lap to the left cushion (263,796), leaving the feet
+   in front of its edge. Its aspect ratio is independent of the room. */
+.tom-shift .tom-guest{top:45.43%;left:30.3%;width:13.6%;transform:translate(-50%,-80%);
+  z-index:4;filter:drop-shadow(1px 2px 1px #39150166)}
+.tom-guest:before{content:'';position:absolute;left:4%;top:76%;width:89%;height:12%;
+  background:#4915088c;border-radius:50%}
+.tom-spine{display:grid;place-items:center}
+.tom-drink{position:absolute;left:13.28%;bottom:60%;width:8.74%;z-index:4;pointer-events:none}
+.tom-sign{position:absolute;top:15.45%;left:13%;color:#ffce81;background:#4c161c;border:2px solid #ffb13d;
+ padding:.13em .33em;border-radius:4px;font:italic bold min(2.9vw,1.45vh) Georgia,serif;box-shadow:0 0 5px #ff9035}
+.tom-spine{width:10.8%;height:7.3%;left:40.7%;top:21.2%;transform:rotate(-4deg);filter:drop-shadow(1px 1px 1px #451603)}
+.tom-spine span{display:grid;place-items:center;color:#ffe49a;width:52%;height:96%;font:bold min(2.75vw,1.3vh) Georgia,serif;
+ border:2px solid #331535;border-radius:3px;background:linear-gradient(90deg,#281428,#5a3054 32%,#29172a);
+ box-shadow:inset 0 2px #a76c3f,inset 0 -2px #cf8646,inset 0 6px #48273b,inset 0 7.5px #e3af50,inset 0 -6px #3b1e33,inset 0 -8px #deb052}
+.tom-spine:after{content:'✦';position:absolute;left:66%;top:6%;color:#ffefac;font:normal 13px Georgia;text-shadow:0 0 6px #ff8d21}
+.tom-pages,.tom-lights{position:absolute;inset:0;margin:auto;filter:drop-shadow(0 4px 2px #330c0d77);container-type:inline-size}
+.tom-pages{display:flex;width:80%;height:97%;transform:rotate(-3deg);color:#44200f;border:3px solid #361629;
+ background:#552738;box-shadow:0 2px #c89452,0 4px #402031;outline:1px solid #efb253;border-radius:6px;padding:1.2%}
+.tom-pages>div{flex:1;background:linear-gradient(90deg,#f8deae,#fff0c7 20%,#ffecc7 79%,#cca577);
+ display:flex;flex-direction:column;justify-content:center;align-items:center;font:italic bold 6.4cqw/1.06 Georgia,serif;border-radius:5%}
+.tom-pages>div+div{background:linear-gradient(90deg,#cca577,#ffeec5 20%,#fff1cc 83%,#dfb577);font-size:6.5cqw}
+.tom-pages em{padding:1% 0 0 43%;font-size:5.8cqw}
+.tom-pages i{width:37%;filter:sepia(.8);opacity:.86}
+.tom-pages small{font:normal 4.5cqw Georgia,serif}
+.tom-lights{display:grid;place-content:center;width:92%;height:78%;text-align:center;border-radius:12% / 35%;
+ border:3px solid #eea74b;outline:3px solid #501520;color:#ffdd87;background:radial-gradient(#ab2a30,#430d25);
+ box-shadow:inset 0 0 0 3px #61181b,inset 0 0 0 5px #c78443;grid-template-columns:auto auto auto;align-items:center;
+ font:italic bold min(8vw,5vh) Georgia,serif;text-shadow:0 2px #4d111a,0 0 6px #f76b26}
+.tom-lights span{color:#ffad6c;font-size:.65em;padding:0 .45em}
+.tom-lights small{grid-column:1/-1;letter-spacing:.25em;font:normal 3.6cqw Georgia,serif}
+@media (max-height:525px){
+ .tom-lights{font-size:4.5vh}
+}

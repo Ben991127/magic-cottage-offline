@@ -8,7 +8,7 @@ window.VisitorStories=(()=>{
   const tell=(c,text,prop)=>c.say('narrator',text,prop);
 
   // Old souvenirs remain in backups, but discontinued scenes never surface.
-  const retired=new Set(['driver','violin','clock','car','brackets','copyist','lastRow','bothPackets','drawing','bookTest','deal','switch']);
+  const retired=new Set(['driver','violin','clock','car','brackets','copyist','lastRow','bothPackets','drawing','bookTest','deal','switch','tomXray']);
   const programmes={
     vernon:{cups,triumph:VernonActs.triumph,rings:VernonActs.rings,hh:signedAce},
     marlo:{aces:CardTable.aces,tilt:CardTable.tilt,dribble:CardTable.dribble},
@@ -16,12 +16,13 @@ window.VisitorStories=(()=>{
     max:{packet:MavenActs.packet,positive:MavenActs.coins,kurotsuke:MavenActs.bag,focus},
     ascanio:{vernonFour:SpanishActs.four,knives:SpanishActs.knives,lady:SpanishActs.lady},
     rene:{crumbs:bread,water:CardTable.water,moon},
-    elmsley:{fourCard:ElmsleyActs.four,dazzle:ElmsleyActs.dazzle,palms:PalmsAct.play}
+    elmsley:{fourCard:ElmsleyActs.four,dazzle:ElmsleyActs.dazzle,palms:PalmsAct.play},
+    tom:Object.fromEntries(Object.keys(TomActs.titles).map(key=>[key,c=>TomActs.play(c,key)]))
   };
   const titles={cups:'三杯球',triumph:'胜利者',rings:'六环默演',aces:'切四 A',tilt:'Tilt',dribble:'Dribble Pass',
     littleCar:'小红车',acaan:'任意牌任意位置',packet:'四张牌的 B’Wave',positive:'看不见的零钱',kurotsuke:'黑球',
     lady:'坐不住的皇后',vernonFour:'我给戴弗农演过的魔术',knives:'变色小刀',crumbs:'三颗面包球',water:'油与水',
-    fourCard:'四张牌的魔术',dazzle:'Dazzle',palms:'双掌之间'};
+    fourCard:'四张牌的魔术',dazzle:'Dazzle',palms:'双掌之间',...TomActs.titles};
   // Only titled tricks can be replayed. Props and the quiz are discoveries.
   const replays=Object.freeze(Object.fromEntries(Object.entries(programmes).flatMap(([id,acts])=>
     Object.keys(acts).filter(key=>titles[key]).map(key=>[key,id]))));
@@ -33,7 +34,8 @@ window.VisitorStories=(()=>{
   function pool(c,id){
     const flags={scarfUpstairs:c.read('scarfUpstairs')};
     const last=c.read('lastAct_'+id);
-    return Object.keys(programmes[id]).filter(k=>available(k,flags)&&(k!=='moon'||c.night!==false)).map(key=>({
+    return Object.keys(programmes[id]).filter(k=>available(k,flags)&&(k!=='moon'||c.night!==false)&&
+      (k!=='tomSmoke'||c.source?.('replay')||(c.night&&c.count>=3))).map(key=>({
       key,weight:(c.has(key)?2:6)*(key===last ? .5 : 1)
     }));
   }
@@ -347,6 +349,15 @@ window.VisitorStories=(()=>{
 
   async function talk(id,c){
     if(c.source('read'))return CottageTales.revisit(c,id);
+    if(id==='tom'&&!c.source('replay')){
+      if(c.source('tomBook'))return CottageTales.tom(c,'tomBook');
+      if(c.source('tomGuest'))return c.has('tomEgg')
+        ?c.say('fox','我现在有点担心，他到底是从哪里拿出这杯酒的。','tmServed')
+        :c.say('fox','难得轮到我坐在这边。一起看 Tom 表演吧。','tmIdle');
+      if(!c.source('person'))return;
+      const special=CottageTales.tom(c);
+      if(special)return special;
+    }
     if(c.source('quiz')) return practice(c);
     if(c.source('shaker')) return miniature(c);
     if(c.source('moon')) return moon(c);

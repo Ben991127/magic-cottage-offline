@@ -225,7 +225,9 @@ html:not(.computer) .outside:is([data-period=dawn],[data-period=dusk]):not(.v-mo
 /* Only replace the stars behind the glass. Leave the wooden crossbars,
    round frame and potted plant untouched. */
 .indoor:is(.attic,.study):is([data-period=dawn],[data-period=day],[data-period=dusk]) .world:before {
-  content:"";position:absolute;pointer-events:none;
+  /* The room's fade-in temporarily promotes the painted night sky to a
+     stacking context. Keep the panes above it even on the very first frame. */
+  content:"";position:absolute;z-index:1;pointer-events:none;
   background:var(--sky);box-shadow:inset 0 1vh 1vh #75211740;
 }
 .attic .world:before {

@@ -262,7 +262,7 @@ function settings() {
     <button class="switch help-link" data-do="backup"><span>${icon('chest')}备份与恢复</span>${icon('arrow')}</button>
     <button class="switch help-link" data-do="help"><span>${icon('note')}使用指引</span>${icon("arrow")}</button>
     <p class="totals">魔术 ${records.tricks.length} 个　·　便签 ${records.notes.length} 条</p>
-    <div class="about"><span>版本号 <b>v${appVersion} · 单机版</b></span><span>作者 <b>超加飞</b></span></div>`;
+    <div class="about"><span>版本号 <b>v${appVersion} · 单机版</b> <small>Build&nbsp;${appBuild}</small></span><span>作者 <b>超加飞</b></span></div>`;
 }
 function formState(form) {
   return JSON.stringify(Array.from(new FormData(form)));

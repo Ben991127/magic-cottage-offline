@@ -17,11 +17,12 @@ const VisitingHours=(()=>{
     elmsley:[ 5,12,10],
     max:    [20, 4,13],
     rene:   [16,22,12],
-    ascanio:[ 8,16, 9]
+    ascanio:[ 8,16, 9],
+    tom:    [16, 2,11]
   };
   const ids=Object.keys(habits);
   function guest(seats,hour,draw){
-    const choices=ids.filter(id=>!seats.some(s=>s.id===id));
+    const choices=ids.filter(id=>!seats.some(s=>s.id===id)&&(id!=='tom'||hour>=16||hour<2));
     const weights=choices.map(id=>{
       const [start,end,weight]=habits[id];
       const regular=start<end?hour>=start&&hour<end:hour>=start||hour<end;

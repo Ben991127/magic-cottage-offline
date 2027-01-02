@@ -8,9 +8,10 @@ window.Visitors=(()=>{
     elmsley:['Alex Elmsley','二楼 · 窗边','早上听见有人数到四，又从一开始，就去看看。'],
     max:['Max Maven','三楼 · 书架旁','夜深了，翻一翻署名 Phil 的书。'],
     rene:['René Lavand','一楼 · 小圆桌','黄昏后，陪他喝杯咖啡，再回前院看月亮。'],
-    ascanio:['Arturo de Ascanio','三楼 · 绿绒桌','白天来阁楼找找那位坐不住的黑桃皇后。']
+    ascanio:['Arturo de Ascanio','三楼 · 绿绒桌','白天来阁楼找找那位坐不住的黑桃皇后。'],
+    tom:['Tom Mullica','一楼 · 酒馆吧台','傍晚他来接班。点他聊聊天、听故事或看魔术，等混熟了，夜里还有拿手好戏。']
   };
-  const names={fox:'狐狸酒保',rabbit:'兔子客人',scarf:'红围巾小兔',narrator:'小屋',xiaojia:'小加',gathering:'午夜聚会'};
+  const names={fox:'狐狸酒保',rabbit:'兔子客人',scarf:'红围巾小兔',duke:'Duke',narrator:'小屋',xiaojia:'小加',gathering:'午夜聚会'};
   const label=id=>people[id]?.[0]||names[id]||'小屋';
   const roomFor=id=>({juan:'study',elmsley:'study',max:'attic',ascanio:'attic'})[id]||'tavern';
   const ids=Object.keys(people);
@@ -46,7 +47,10 @@ window.Visitors=(()=>{
     cups:[78,156,298,174],letter:[490,134,274,188],lemon:[884,90,282,245],
     fox:[95,48,324,365,2],rabbit:[210,10,400,705,3]
   };
+  const portraitsByFile={tom:'684/882','tom-duke':'816/872','fox-seated':'548/1152','vernon-seated':'672/1728'};
   function art(id){
+    if(id==='tom-smoke')return TomActs.smokePortrait();
+    if(portraitsByFile[id])return '<span class="v-cel v-single" aria-hidden="true" style="aspect-ratio:'+portraitsByFile[id]+'"><img draggable="false" alt="" src="assets/visitors/'+id+'.png"></span>';
     const s=sprites[id];if(!s)return '';
     const [x,y,w,h,a=0]=s, aw=a===3?2172:1254,ah=a===3?724:1254;
     const src=['visitors/friends','visitors/masters','friends','guest','visitors/elmsley'][a];
@@ -60,14 +64,15 @@ window.Visitors=(()=>{
   function trigger(cmd,title,html='',cls=''){
     return '<button type="button" class="v-trigger '+cls+'" data-visit="'+cmd+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+html+'</button>';
   }
-  function visitor(id){
-    const alt=sprites[id+'2']?'<span class="v-alternate">'+art(id+'2')+'</span>':'';
-    return trigger(id,'与 '+label(id)+' 聊聊',art(id)+alt+
+  function visitor(id,pose=id){
+    const alt=sprites[pose+'2']?'<span class="v-alternate">'+art(pose+'2')+'</span>':'';
+    return trigger(id,'与 '+label(id)+' 聊聊',art(pose)+alt+
       '<span class="v-bubble" aria-hidden="true">•••</span>','v-person v-'+id+(!state.counts[id]?' v-new':''))+
-      (id==='vernon'?'<span class="v-copper" aria-hidden="true">'+art('cups')+'</span>':'');
+      (pose==='vernon'?'<span class="v-copper" aria-hidden="true">'+art('cups')+'</span>':'');
   }
   function stampFor(p){
-    return [p.day,p.period,p.cast.join(','),p.party,p.moon,settings.quiet,!!state.flags.philGoldstein,!!state.flags.marloBow,!!state.finds.scissors,!!state.flags.scarfUpstairs].join('/');
+    return [p.day,p.period,p.cast.join(','),p.party,p.moon,settings.quiet,!!state.flags.philGoldstein,!!state.flags.marloBow,!!state.finds.scissors,!!state.flags.scarfUpstairs,
+      !!state.finds.tomEgg,!!state.finds.tomReopen].join('/');
   }
   let clock;
   function schedule(p){
@@ -77,6 +82,7 @@ window.Visitors=(()=>{
   function paint(p=plan()){
     const world=root.querySelector('.world');if(!world)return;
     const has=id=>p.cast.includes(id);
+    world.classList.toggle('tom-shift',scene==='tavern'&&has('tom'));
     schedule(p);
     stamp=stampFor(p);
     root.dataset.period=p.period;
@@ -97,13 +103,14 @@ window.Visitors=(()=>{
       }else if(root.querySelector('.v-poem'))blackboard.update();
       if(!settings.quiet&&p.cast.length)content+='<span class="v-stars" aria-hidden="true">✦</span>';
     }else if(scene==='tavern'){
-      if(has('vernon'))content+=visitor('vernon');
+      if(has('vernon'))content+=visitor('vernon',has('tom')?'vernon-seated':'vernon');
+      if(has('tom'))content+='<div class="tom-near-rim">'+visitor('tom')+'</div>'+TomBar.counter(trigger,art,state);
       if(has('marlo'))content+=visitor('marlo');
       if(has('rene'))content+=visitor('rene');
       if(!settings.quiet||has('marlo')||has('vernon')){
         content+=trigger('table','桌上的咖啡',art('table')+(state.flags.marloBow?'<b>⋈</b>':''),'v-table');
         content+=trigger('portrait','墙上的剪影',state.finds.scissors?'<i>✦</i>':'','v-portrait');
-        content+=trigger('shaker','调酒壶上的倒影','<i>✦</i>','v-shaker');
+        if(!has('tom'))content+=trigger('shaker','调酒壶上的倒影','<i>✦</i>','v-shaker');
         if(p.party)content+=trigger('gathering','午夜聚会','✦ 午夜聚会','v-party');
       }
       content+='<button type="button" class="v-trigger v-stairs" data-visit="up" aria-label="前往二楼"></button>';
@@ -113,6 +120,7 @@ window.Visitors=(()=>{
       if(has('elmsley'))content+=visitor('elmsley');
       if(has('juan'))content+='<span class="v-violin" aria-hidden="true">'+art('violin')+'</span>';
     }else if(scene==='attic'){
+      content+=TomBar.book(trigger);
       if(has('ascanio'))content+=visitor('ascanio');
       if(has('max'))content+=visitor('max');
       content+='<div class="v-booktable" aria-hidden="true"><i></i></div>';
@@ -176,13 +184,15 @@ window.Visitors=(()=>{
   }
   // Keep the same scene and stage during a trick. Only a change of guest cuts
   // to another table. Narration and the animals can interject without a cut.
-  const stillLife={vernon:'cups',marlo:'coffee',rene:'crumbs',moon:'moon',juan:'cards',elmsley:'aeFour',ascanio:'spread',max:'mmPacket'};
+  const stillLife={vernon:'cards',marlo:'coffee',rene:'crumbs',moon:'moon',juan:'cards',elmsley:'aeFour',ascanio:'spread',max:'mmPacket',tom:'tmIdle'};
   function frame(t,speaker,prop){
     const box=t.box;
     if(people[speaker])t.host=speaker;
     if(!t.host)return prop;
     const seat=t.outside&&t.host==='rene'?'moon':t.host;
-    prop=prop||stillLife[seat];
+    // A reply without a stage direction keeps the current prop. In particular,
+    // the bartender's interjection shouldn't reset Vernon's shadow cutout.
+    prop=prop||t.stage.dataset.prop||stillLife[seat];
     if(!box.classList.contains('v-closeup')){
       box.classList.add('v-closeup');
       box.insertAdjacentHTML('afterbegin','<div class="vc-view">'+
@@ -190,7 +200,8 @@ window.Visitors=(()=>{
         '<div class="vc-table" aria-hidden="true"></div><div class="vc-mat"></div></div>');
       box.querySelector('.vc-mat').append(t.stage);
     }
-    const figure=t.host==='vernon'&&/^(cups(Left|Right|TakeL|TakeR)|fruit)$/.test(prop)?'vernon2':
+    const figure=t.host==='tom'&&TomActs.isSmoke(prop)?'tom-smoke':
+      t.host==='vernon'&&/^(cups(Left|Right|TakeL|TakeR)|fruit)$/.test(prop)?'vernon2':
       t.host==='marlo'&&prop!=='cards'?'marlo2':t.host;
     if(box.dataset.figure!==figure){
       box.dataset.seat=seat;
@@ -208,8 +219,9 @@ window.Visitors=(()=>{
     t.text.textContent=t.full;t.typing=false;
     t.box.classList.add('v-ready');
     t.options.hidden=!t.choices;
-    t.next.hidden=!!t.choices;
-    if(t.picker)t.picker.focus();
+    t.next.hidden=!!t.choices||t.required;
+    if(t.required)t.stage.querySelector('[data-action]')?.focus({preventScroll:true});
+    else if(t.picker)t.picker.focus();
     else if(t.choices)t.options.querySelector('button')?.focus({preventScroll:true});
   }
   // Hold interactive poses for the player, without a dialogue window.
@@ -242,6 +254,7 @@ window.Visitors=(()=>{
     return new Promise((resolve,reject)=>{
       t.resolve=resolve;t.reject=reject;t.choices=options;
       t.action=action;
+      t.required=action==='required';
       const box=t.box;
       prop=frame(t,id,prop);
       box.dataset.trick=prop||'';
@@ -254,7 +267,7 @@ window.Visitors=(()=>{
       face.innerHTML=id==='xiaojia'?xiaojia.portrait():art(portrait);
       face.classList.toggle('awake',id==='xiaojia');
       face.dataset.person=portrait;
-      face.hidden=aside||id==='scarf'||!!t.host&&t.host===id;
+      face.hidden=aside||id==='scarf'||id==='duke'||!!t.host&&t.host===id;
       t.text.textContent='';t.full=text;t.typing=true;
       t.options.hidden=true;t.next.hidden=true;
       t.options.innerHTML=(options||[]).map((v,i)=>'<button data-answer="'+i+'"><i>▶</i>'+esc(v)+'</button>').join('');
@@ -280,11 +293,14 @@ window.Visitors=(()=>{
     if(t!==dialogue||!t.resolve)return;
     if(t.silent&&!Number.isInteger(n))return;
     if(t.typing){completeLine(t);return;}
+    if(t.required&&!Number.isInteger(n))return;
     if(t.choices&&(!Number.isInteger(n)||!t.choices[n]||t.options.querySelector('[data-answer="'+n+'"]')?.disabled))return;
     // A hasty tap may finish the reveal, but never skip it altogether.
-    if(!t.choices&&!t.action&&t.stage.getAnimations&&/^(?:cup|fruit|crumbs|ct|dv|mm|ju|as|ae)/.test(t.stage.dataset.prop)){
+    if(!t.choices&&!t.action&&t.stage.getAnimations&&/^(?:cup|fruit|crumbs|ct|dv|mm|ju|as|ae|tm)/.test(t.stage.dataset.prop)){
       const bread=t.stage.querySelector('.vp-bread');
-      const area=bread?t.box.querySelector('.vc-view'):t.stage;
+      // Tom's hands and the napkin box live on different layers. A single
+      // tap settles both before the fox gets to deliver the next line.
+      const area=bread||t.box.dataset.figure==='tom-smoke'?t.box.querySelector('.vc-view'):t.stage;
       const effects=(area||t.stage).getAnimations({subtree:true}).filter(a=>a.playState==='running'&&
         (!bread||a.animationName?.startsWith('vb-'))&&
         Number.isFinite(a.effect.getComputedTiming().endTime));
@@ -354,7 +370,7 @@ window.Visitors=(()=>{
   }
   async function talk(id,source='person',replay=''){
     if(dialogue||ledger||page||Mnemonica.isOpen())return;
-    const p=plan(),visible=people[id]&&(p.cast.includes(id)||['moon','quiz','person','replay','read'].includes(source));
+    const p=plan(),visible=people[id]&&(p.cast.includes(id)||['moon','quiz','person','replay','read','tomBook'].includes(source));
     const t=openDialogue(id,visible?id:'',source==='moon');
     const count=Math.max(0,Number(state.counts[id])||0)+1;
     if(source==='person'&&people[id]){
@@ -365,13 +381,15 @@ window.Visitors=(()=>{
       say:(who,text,prop)=>line(t,who,text,null,prop),
       choose:(who,text,answers,prop)=>line(t,who,text,answers,prop),
       action:(who,text,prop)=>line(t,who,text,null,prop,true),
+      waitForAction:(who,text,prop)=>line(t,who,text,null,prop,'required'),
       silent:(who,prop,duration)=>silent(t,who,prop,duration),
       select:(who,text,fields,prop)=>line(t,who,text,['确定'],prop,false,fields),
       replay,
       play,end:finish,earn,prop:displayProp,
       here:who=>p.cast.includes(who),at:where=>scene===where,source:what=>source===what,
       flag:(k,v)=>{state.flags[k]=v;save();},read:k=>state.flags[k],has:k=>!!state.finds[k],
-      recent,hour:p.hour,day:p.day,evening:p.evening,night:p.night,count,speaker:id
+      recent,hour:p.hour,day:p.day,evening:p.evening,night:p.night,late:p.period==='late',count,speaker:id,
+      reducedMotion:events.matches
     };
     try{await VisitorStories.talk(id,context);}
     catch(e){if(e!==cancelled){console.error(e);notify('对话中断，请重新点一下访客。');}}
@@ -437,7 +455,7 @@ window.Visitors=(()=>{
     };
     bookPage('people');show(ledger);
   }
-  const aliases={vernon:'戴 弗农 教授 维农',marlo:'艾德 爱德华 马洛',juan:'胡安 塔马里斯 塔马里兹',ascanio:'阿斯卡尼奥 阿图罗',elmsley:'亚历克斯 埃尔姆斯利 艾尔姆斯利',max:'麦克斯 马文 麦文 Phil Goldstein',rene:'Rene 雷内 拉凡 拉万',fox:'fox 酒吧 吧台'};
+  const aliases={vernon:'戴 弗农 教授 维农',marlo:'艾德 爱德华 马洛',juan:'胡安 塔马里斯 塔马里兹',ascanio:'阿斯卡尼奥 阿图罗',elmsley:'亚历克斯 埃尔姆斯利 艾尔姆斯利',max:'麦克斯 马文 麦文 Phil Goldstein',rene:'Rene 雷内 拉凡 拉万',fox:'fox 酒吧 吧台',tom:'汤姆 穆里卡 穆利卡 Mulica Tom-Foolery'};
   const misc={vernon:'natural lemons hh foxPortrait scissors clippings',marlo:'coffee napkin methods faro lastTry afterCoffee',juan:'quiz hatOff all52 encore perfectQuiz reverseQuiz warmCup',rene:'moon slow',max:'mini focus phil'};
   const pairs={whyTurn:['vernon','marlo'],young:['vernon','marlo'],oldFriend:['max','vernon'],breathe:['juan','vernon'],gloves:['juan','marlo'],portrait:ids,gathering:ids};
   const categories=['全部','魔术','故事','心得','相遇','足迹','收藏'];
@@ -538,7 +556,7 @@ window.Visitors=(()=>{
         '<progress value="'+found.length+'" max="'+(rows.length||1)+'" aria-label="收集进度"></progress>已发现 '+found.length+' / '+rows.length;
       let out='';
       if(state.finds.portrait&&!person&&!words.length&&['全部','相遇'].includes(category)){
-        out='<div class="v-souvenir" aria-label="小屋合影">'+['vernon','marlo','juan','rabbit','elmsley','max','rene','ascanio'].map(art).join('')+'</div>';
+        out='<div class="v-souvenir" aria-label="小屋合影">'+['vernon','marlo','juan','rabbit','elmsley','max','rene','ascanio','tom'].map(art).join('')+'</div>';
       }
       out+=found.map(memory).join('');
       if(locked.length)out+='<div class="album-fragments">'+locked.map(fragment).join('')+'</div>';
@@ -571,7 +589,7 @@ window.Visitors=(()=>{
         '<p>已结识 '+ids.filter(i=>state.counts[i]).length+' / '+ids.length+' 位访客。点人物打个招呼，说不定他正好有故事或魔术想和你分享。</p></div>'+
         '<div class="v-list">'+ids.map(id=>{
           const here=p.cast.includes(id);
-          return '<button data-go="'+id+'"><i>'+art(id)+'</i><span><b>'+label(id)+'</b><em>'+people[id][1]+'</em><small>'+people[id][2]+'</small></span><strong class="'+(here?'present':'')+'">'+(here?'去见他':'邀请')+'</strong></button>';
+          return '<button data-go="'+id+'"><i>'+art(id==='tom'?'tom-duke':id)+'</i><span><b>'+label(id)+'</b><em>'+people[id][1]+'</em><small>'+people[id][2]+'</small></span><strong class="'+(here?'present':'')+'">'+(here?'去见他':'邀请')+'</strong></button>';
         }).join('')+'</div>';
     }else if(tab==='finds'){
       return album(entries);
@@ -602,6 +620,7 @@ window.Visitors=(()=>{
     chime();
     if(cmd==='machine')play('machine');
     else if(cmd==='up')enter('study');
+    else if(cmd==='tomBook'||cmd==='tomGuest')talk('tom',cmd);
     else if(sources[cmd])talk(sources[cmd],cmd);
     else talk(cmd);
   });
